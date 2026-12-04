@@ -5,7 +5,7 @@ description: Keyboard behavior, announcements and focus for each Drag API.
 
 Drag gestures need an equivalent keyboard path. Each API has a different contract; choose it deliberately and test it in the interface where it is used.
 
-## Sortable and React
+## Sortable
 
 The engine adds a tab stop when needed, instructions referenced with `aria-describedby`, and an assertive live region. Give each handle a meaningful accessible name and visible focus styling. Give containers and items readable `label` values.
 

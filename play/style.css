@@ -1,14 +1,14 @@
 :root {
   --square: 20px;
-  --cell-fill: light-dark(var(--slate-light), var(--slate-dark));
-  --rule: light-dark(var(--slate-light), var(--slate-dark));
+  --cell-fill: light-dark(var(--ds-slate-light), var(--ds-slate-dark));
+  --rule: light-dark(var(--ds-slate-light), var(--ds-slate-dark));
 }
 
 .play {
   margin-top: var(--square);
-  color: var(--text-color);
-  font-family: var(--typeface-regular);
-  font-size: var(--type-size-default);
+  color: var(--ds-text-color);
+  font-family: var(--ds-typeface-regular);
+  font-size: var(--ds-type-size-default);
 }
 
 .play .bar {
@@ -30,7 +30,7 @@
 }
 
 .play .figure {
-  color: var(--text-color);
+  color: var(--ds-text-color);
   font-variant-numeric: tabular-nums;
 }
 
@@ -51,8 +51,8 @@
   height: var(--square);
   padding-top: 4px;
   box-sizing: border-box;
-  font-family: var(--typeface-medium);
-  font-size: var(--type-size-default);
+  font-family: var(--ds-typeface-medium);
+  font-size: var(--ds-type-size-default);
   font-weight: inherit;
   line-height: 16px;
 }
@@ -68,7 +68,7 @@
   flex-direction: column;
   width: 79px;
   margin-right: 1px;
-  background: var(--background);
+  background: var(--ds-background);
 }
 
 .play-column__name {
@@ -112,13 +112,13 @@
 
 .play-cell--header {
   background: transparent;
-  font-family: var(--typeface-medium);
+  font-family: var(--ds-typeface-medium);
 }
 
 .play-cell[data-lifted],
 .play-cell[data-drag-preview],
 .play-column[data-lifted],
 .play-column[data-drag-preview] {
-  outline: 1px solid var(--text-color);
+  outline: 1px solid var(--ds-text-color);
   outline-offset: -1px;
 }

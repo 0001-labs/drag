@@ -3,8 +3,6 @@ title: Sortable
 description: Controller, registration, results and options for createSortable.
 ---
 
-**Development API.** This entry point is not in the published `0.2.0-alpha.0` package yet. See [versions](/start-here/install/#versions).
-
 ```ts
 import { createSortable } from '@0001-labs/drag/sortable';
 ```

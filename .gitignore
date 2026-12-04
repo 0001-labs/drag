@@ -30,11 +30,7 @@ dist/
 docs-dist/
 build/
 coverage/
-playwright-report/
-test-results/
 .vite/
-docs/.astro/
-.astro/
 
 # Environment files
 .env
@@ -51,3 +47,6 @@ temp/
 # Local AI docs
 CLAUDE.md
 AGENTS.md
+
+# Design system 1 files copied from the package by scripts/ds1-public.mjs
+play/ds1/

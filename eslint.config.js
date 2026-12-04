@@ -6,9 +6,6 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'docs-dist/**',
-      'docs/.astro/**',
-      'coverage/**',
-      'test-results/**',
       'node_modules/**',
       'play/ds1/**',
       'docs/src/vendor/**',

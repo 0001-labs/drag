@@ -3,8 +3,6 @@ title: Tiles
 description: Rearrange tiles your page lays out, such as a masonry wall, by pushing others aside or swapping two.
 ---
 
-**Development API.** This entry point is not in the published `0.2.0-alpha.0` package yet. See [versions](/start-here/install/#versions).
-
 ```ts
 import { createTiles } from '@0001-labs/drag/tiles';
 ```

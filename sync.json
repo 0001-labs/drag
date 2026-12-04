@@ -1,34 +1,8 @@
 {
   "sources": {
     "Design system 1": {
-      "root": {
-        "to": "play/ds1",
-        "nativeControls": true,
-        "modules": [
-          "theme-bootstrap",
-          "scaling",
-          "grid"
-        ],
-        "prose": true
-      },
-      "icons": {
-        "to": "play/ds1/icons",
-        "icons": [
-          "handle"
-        ]
-      },
-      "components": {
-        "to": "docs/src/vendor/ds1",
-        "components": [
-          "page",
-          "sidebar",
-          "header"
-        ],
-        "react": false
-      },
       "documentation": {
-        "to": "docs/src/vendor/ds1-docs",
-        "componentPath": "../ds1"
+        "to": "docs/src/vendor/docs-kit"
       }
     }
   }

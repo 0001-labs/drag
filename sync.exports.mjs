@@ -11,7 +11,6 @@ export default {
           ['LICENSE', read('LICENSE')],
           ['NOTICE', read('NOTICE')],
         ]);
-        if (options.react) files.set('react.ts', read('src/react.ts'));
         if (options.grid) files.set('grid.ts', read('src/grid.ts'));
         return files;
       },

@@ -1,10 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-  root: '.',
-  server: {
-    host: '127.0.0.1',
-    port: 5187,
-    strictPort: true,
+  pack: {
+    entry: {
+      index: 'src/index.ts',
+      element: 'src/element.ts',
+      elements: 'src/elements.ts',
+      sortable: 'src/sortable.ts',
+      grid: 'src/grid.ts',
+      tiles: 'src/tiles.ts',
+    },
+    format: 'esm',
+    platform: 'neutral',
+    dts: true,
+    sourcemap: true,
+    target: 'es2022',
+  },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    environment: 'happy-dom',
+    setupFiles: ['tests/setup.ts'],
+    globals: false,
+    restoreMocks: true,
   },
 });

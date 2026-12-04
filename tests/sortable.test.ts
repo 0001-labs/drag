@@ -122,7 +122,6 @@ describe('createSortable', () => {
   });
 
   it('lands at the prepared authored layout and hands visibility back once', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const a = column('a', 0, 3);
     let final: HTMLElement;
@@ -150,7 +149,6 @@ describe('createSortable', () => {
   });
 
   it('scrolls the shared board while the pointer crosses a gap between lists', async () => {
-    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     const a = column('a', 0, 2);
     const b = column('b', 100, 2);
     const scroller = document.createElement('div');
@@ -167,11 +165,9 @@ describe('createSortable', () => {
     expect(updates.at(-1)).toBeNull();
     await vi.advanceTimersByTimeAsync(32);
     expect(scroller.scrollLeft).toBeGreaterThan(0);
-    frame.mockRestore();
   });
 
   it('keeps the scroll band to a fifth of a short scroller', async () => {
-    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     const a = column('a', 0, 8);
     const scroller = document.createElement('div');
     scroller.style.overflowY = 'auto';
@@ -190,7 +186,6 @@ describe('createSortable', () => {
     pointer('pointermove', window, 10, 290);
     await vi.advanceTimersByTimeAsync(48);
     expect(scroller.scrollTop).toBeGreaterThan(0);
-    frame.mockRestore();
   });
 
   it('waits for the mouse to move five pixels before it lifts', () => {
@@ -477,7 +472,6 @@ describe('createSortable', () => {
   });
 
   it('finishes the last drop\'s settling before a new lift measures the page', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const a = column('a', 0, 3);
     const finished: HTMLElement[] = [];
@@ -507,7 +501,6 @@ describe('createSortable', () => {
   });
 
   it('sets siblings sliding before the commit is painted', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const a = column('a', 0, 3);
     const started: HTMLElement[] = [];
@@ -529,7 +522,6 @@ describe('createSortable', () => {
   });
 
   it('lands where the item rests, and slides a list\'s items with their list rather than twice', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const row = document.createElement('div');
     stubBox(row, 0, 0, 200, 400);
@@ -577,7 +569,6 @@ describe('createSortable', () => {
   });
 
   it('does not call an item moved when the list it stands in was still sliding at the drop', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const row = document.createElement('div');
     stubBox(row, 0, 0, 200, 400);
@@ -601,7 +592,7 @@ describe('createSortable', () => {
     expect(b.list.style.translate).toBe('-79px 0');
     const computed = window.getComputedStyle.bind(window);
     const style = vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element, pseudo?: string | null) =>
-      element === b.list ? Object.assign(Object.create(computed(element)) as CSSStyleDeclaration, { translate: '-40px 0px' }) : computed(element, pseudo));
+      element === b.list ? Object.defineProperty(Object.create(computed(element)) as CSSStyleDeclaration, 'translate', { value: '-40px 0px' }) : computed(element, pseudo));
     stubBox(b.list, 60, 0, cellWidth, 400);
     stubBox(b.cells[0], 60, 0, cellWidth, cellHeight);
     pointer('pointerup', window, 130, 300);
@@ -614,7 +605,6 @@ describe('createSortable', () => {
   });
 
   it('reports a sibling the page moves after a prepared drop was measured', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const a = column('a', 0, 3);
     const moves: Array<{ element: HTMLElement; phase: string; y: number }> = [];
@@ -633,7 +623,6 @@ describe('createSortable', () => {
   });
 
   it('hands a foreign list\'s reserved room to the commit', async () => {
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
     sortable.destroy();
     const a = column('a', 0, 2), b = column('b', 100, 2);
     const reserves: string[] = [];
@@ -1066,7 +1055,8 @@ describe('createSortable', () => {
   describe('edge scrolling', () => {
     function scrolling(period = 16) {
       let now = 0;
-      const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(now += period), period));
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(now += period), period));
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => window.clearTimeout(id));
       const a = column('a', 0, 10);
       const scroller = document.createElement('div');
       scroller.style.overflowY = 'auto';
@@ -1077,11 +1067,11 @@ describe('createSortable', () => {
       a.cells.forEach((cell, index) => stubBox(cell, 0, 200 + index * pitch, cellWidth, cellHeight));
       document.body.append(scroller);
       register(sortable, a, 'a');
-      return { a, scroller, frame };
+      return { a, scroller };
     }
 
     it('leaves an edge the item was lifted beside alone until the pointer goes on towards it', async () => {
-      const { a, scroller, frame } = scrolling();
+      const { a, scroller } = scrolling();
       pointer('pointerdown', a.cells[8], 10, 370);
       pointer('pointermove', window, 10, 364);
       expect(sortable.isDragging()).toBe(true);
@@ -1093,11 +1083,10 @@ describe('createSortable', () => {
       pointer('pointermove', window, 10, 382);
       await vi.advanceTimersByTimeAsync(64);
       expect(scroller.scrollTop).toBeGreaterThan(0);
-      frame.mockRestore();
     });
 
     it('scrolls an edge the pointer has left and come back to', async () => {
-      const { a, scroller, frame } = scrolling();
+      const { a, scroller } = scrolling();
       pointer('pointerdown', a.cells[8], 10, 370);
       pointer('pointermove', window, 10, 300);
       await vi.advanceTimersByTimeAsync(32);
@@ -1105,19 +1094,17 @@ describe('createSortable', () => {
       pointer('pointermove', window, 10, 372);
       await vi.advanceTimersByTimeAsync(64);
       expect(scroller.scrollTop).toBeGreaterThan(0);
-      frame.mockRestore();
     });
 
     it('scrolls as far in a second on a fast screen as on a slow one', async () => {
       const distance = async (period: number) => {
-        const { a, scroller, frame } = scrolling(period);
+        const { a, scroller } = scrolling(period);
         pointer('pointerdown', a.cells[2], 10, 250);
         pointer('pointermove', window, 10, 390);
         await vi.advanceTimersByTimeAsync(480);
         const scrolled = scroller.scrollTop;
         pointer('pointerup', window, 10, 390);
         await vi.runAllTimersAsync();
-        frame.mockRestore();
         sortable.destroy();
         document.body.replaceChildren();
         sortable = createSortable();
@@ -1130,19 +1117,17 @@ describe('createSortable', () => {
     });
 
     it('still scrolls where a frame is owed less than a pixel', async () => {
-      const { a, scroller, frame } = scrolling();
+      const { a, scroller } = scrolling();
       pointer('pointerdown', a.cells[2], 10, 250);
       pointer('pointermove', window, 10, 366);
       await vi.advanceTimersByTimeAsync(160);
       expect(scroller.scrollTop).toBeGreaterThan(0);
       expect(Number.isInteger(scroller.scrollTop)).toBe(true);
-      frame.mockRestore();
     });
   });
 
   describe('when the page or the pointer lets it down', () => {
     it('sends the item home and ends the drag when the page cannot commit the drop', async () => {
-      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), 16));
       const reported = vi.fn();
       (window as unknown as { reportError: unknown }).reportError = reported;
       const refusals: Array<() => never | Promise<never>> = [

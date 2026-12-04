@@ -3,8 +3,6 @@ title: Sortable lists
 description: Create a sortable list with a pointer preview and keyboard controls.
 ---
 
-**Development API.** This entry point is not in the published `0.2.0-alpha.0` package yet. See [versions](/start-here/install/#versions).
-
 Register a container and its items. Drag moves a preview and offsets the surrounding rows during the gesture. Your app changes the actual order in `onDragEnd`.
 
 ```html

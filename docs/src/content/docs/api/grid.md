@@ -3,8 +3,6 @@ title: Grid
 description: Move, resize or connect things using coordinates in whole squares.
 ---
 
-**Development API.** This entry point is not in the published `0.2.0-alpha.0` package yet. See [versions](/start-here/install/#versions).
-
 ```ts
 import { createGrid } from '@0001-labs/drag/grid';
 ```

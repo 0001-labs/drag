@@ -7,7 +7,7 @@ description: Keep data updates and registrations aligned with the rendered view.
 
 For sortable and grid gestures, movement is a preview. Apply the model change once, at drop. Do not persist every pointer move. For sortable results, ignore `CANCEL`, handle `combine` separately, and check for a non-null destination before reordering.
 
-`onBeforeCapture` runs before measurements. If a drag changes the shape of your view, draw that change synchronously here. `onDragEnd` runs as the drag finishes settling; apply the new order synchronously before the engine removes temporary offsets. The React provider handles the flush around these callbacks.
+`onBeforeCapture` runs before measurements. If a drag changes the shape of your view, draw that change synchronously here. `onDragEnd` runs as the drag finishes settling; apply the new order synchronously before the engine removes temporary offsets.
 
 ## Registration lifetime
 

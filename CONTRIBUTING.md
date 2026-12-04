@@ -20,7 +20,7 @@ pnpm docs:build
 - Keep changes focused.
 - Add or update tests for behavioral changes.
 - Update docs when the public API changes.
-- Do not commit generated output from `dist/`, `docs-dist/`, Playwright reports, or coverage.
+- Do not commit generated output from `dist/`, `docs-dist/` or coverage.
 
 ## Design constraints
 

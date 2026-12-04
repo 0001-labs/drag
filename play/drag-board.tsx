@@ -1,4 +1,4 @@
-import { SortableProvider, useSortableContainer, useSortableItem } from '../src/react';
+import { SortableProvider, useSortableContainer, useSortableItem } from './react';
 import { cellType, columnsDroppable, columnType, type Board, type Cell, type Column, type List, type MoveResult } from './board';
 import { cellClass, rowsStyle } from './cell';
 
