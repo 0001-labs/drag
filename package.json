@@ -65,10 +65,6 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "vp pack",
-    "docs:build": "node scripts/ds1-public.mjs && tsx docs/src/vendor/docs-kit/src/cli.ts build docs",
-    "docs:dev": "node scripts/ds1-public.mjs && tsx docs/src/vendor/docs-kit/src/cli.ts dev docs --port 5197",
-    "site:build": "ci-time build 'vp run docs:build'",
-    "deploy": "ci-time deploy 'sync1 guard && vp run site:build && vp exec wrangler deploy'",
     "lint": "eslint .",
     "test": "vp test run",
     "typecheck": "tsc --noEmit",
