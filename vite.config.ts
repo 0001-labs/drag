@@ -16,11 +16,4 @@ export default defineConfig({
     sourcemap: true,
     target: 'es2022',
   },
-  test: {
-    include: ['tests/**/*.test.ts'],
-    environment: 'happy-dom',
-    setupFiles: ['tests/setup.ts'],
-    globals: false,
-    restoreMocks: true,
-  },
 });

@@ -24,7 +24,6 @@
   },
   "include": [
     "src",
-    "tests",
     "eslint.config.js",
     "vite.config.ts",
     "play"

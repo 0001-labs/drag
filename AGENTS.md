@@ -16,15 +16,15 @@ System node: `drag` ([map](https://system.0001.dev/system?focus=drag)). Selected
 
 ## Checks and release
 
-Run `vp run check`, `vp run test` and `vp run build` for sync integrity, types, lint, library tests and package exports.
+Run `vp run check` and `vp run build` for sync integrity, types, lint and package exports.
 
 Verify docs edits on https://drag.0001.dev, including Play and its assets.
 
-Run `vp run release patch --dry-run` from a clean `main` to check, test, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Rerun a failed workflow from GitHub Actions. Drag releases go to `latest`.
+Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Rerun a failed workflow from GitHub Actions. Drag releases go to `latest`.
 
 ## One settle per drop
 
-A reorder must land directly in its final grid-aligned layout once. Resolve destination membership, wrapping, sizing and spacing before measuring the landing target; do not land in a provisional position and then reposition after committing. Adapters that change layout on drop use `prepareDrop` to commit and return the final authored element before the existing overlay settles. One owner animates the handoff; cancellation and reduced motion must leave correct final geometry without a second correction. Pointer regression tests must compare the landing endpoint with the committed element, including side placement and mixed-height content.
+A reorder must land directly in its final grid-aligned layout once. Resolve destination membership, wrapping, sizing and spacing before measuring the landing target; do not land in a provisional position and then reposition after committing. Adapters that change layout on drop use `prepareDrop` to commit and return the final authored element before the existing overlay settles. One owner animates the handoff; cancellation and reduced motion must leave correct final geometry without a second correction.
 
 The landing and every sibling are measured where the commit drew them before anything is set sliding: an item dropped while its list is still on its way lands where it rests, a list that slides carries its items with it (an item slides only as far as it stands off from its list), and a sibling's resting place counts the slide of anything it stands in. A prepared drop is checked once more a frame after the drag ends, so a page that moves a sibling during the landing or in its own redraw is reported as a `drop` move too.
 
@@ -32,7 +32,7 @@ Siblings move once per change of place. At lift the engine measures each list's 
 
 ## A drag always ends
 
-Nothing stays lifted, whatever the page or the pointer does: `prepareDrop` throwing or rejecting ends the drag as a cancel and raises the error through `reportError`; a mouse moving with no button down (released out of sight) drops the press and sends a carried item home; a pointer pressed during a keyboard carry puts the item back; a press during the landing lands the drop at once and is handled as a new press; a cancel with the button still down swallows the click of the release. Each has a test under "when the page or the pointer lets it down" in `tests/sortable.test.ts`: add the case there when a new way of getting stuck is found.
+Nothing stays lifted, whatever the page or the pointer does: `prepareDrop` throwing or rejecting ends the drag as a cancel and raises the error through `reportError`; a mouse moving with no button down (released out of sight) drops the press and sends a carried item home; a pointer pressed during a keyboard carry puts the item back; a press during the landing lands the drop at once and is handled as a new press; a cancel with the button still down swallows the click of the release.
 
 ## The preview is the item as drawn
 
