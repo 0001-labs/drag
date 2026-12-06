@@ -8,4 +8,4 @@ npm install @0001-labs/drag
 
 Entry points: `@0001-labs/drag` (utilities), `/sortable`, `/grid`, `/tiles`, `/element` and `/elements`.
 
-[Documentation and demo](https://drag.0001.dev/) · [MIT license](LICENSE)
+[Documentation and demo](https://dr.0001.dev/) · [MIT license](LICENSE)

@@ -4,13 +4,13 @@
 
 Ezo list: [`18PZXO`](https://ezo.gs/18PZXO) (Drag), where this project's documentation lives.
 
-Drag is the framework-neutral TypeScript drag library, with documentation at https://drag.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the documentation's front page (`play/`, mounted by `docs/src/components/Play.tsx`; `/playground/` redirects there). Call it Play, never playground. Product code: `DRAG`, as recorded in System. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
+Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the documentation's front page (`play/`, mounted by `docs/src/components/Play.tsx`; `/playground/` redirects there). Call it Play, never playground. Product code: `DRAG`, as recorded in System. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
 
 ## System parts
 
 System node: `drag` ([map](https://system.0001.dev/system?focus=drag)). Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`. Read their guides and dependencies through the studio selection workflow.
 
-- Edit and publish [Drag documentation](https://drag.0001.dev) in the [Consistency editor](https://consistency.site/?open=43KTNU). Play keeps its runtime and the existing HTTPS address. The former static source is recoverable from Git commit dd29eda.
+- Edit and publish [Drag documentation](https://dr.0001.dev) in the [Consistency editor](https://consistency.site/?open=43KTNU). Play keeps its runtime and the existing HTTPS address. The former static source is recoverable from Git commit dd29eda.
 - This is a public static library site: no sign-in, accounts, backend, payments or personal data. Support and licensing point to the public repository. Per the explicit documentation design decision, omit site legal links from this static library docs footer. Feature flags do not apply to complete static documentation.
 - Docs describe the source of the latest release. A docs deployment is not a package release or a public-source push.
 
@@ -18,7 +18,7 @@ System node: `drag` ([map](https://system.0001.dev/system?focus=drag)). Selected
 
 Run `vp run check` and `vp run build` for sync integrity, types, lint and package exports.
 
-Verify docs edits on https://drag.0001.dev, including Play and its assets.
+Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
 Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Rerun a failed workflow from GitHub Actions. Drag releases go to `latest`.
 
