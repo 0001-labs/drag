@@ -257,6 +257,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   let destroyed = false;
   let reducedMotion = false;
   const settling = new Set<Animation>();
+  const releases = new Set<Cleanup>();
   let liveRegion: HTMLElement | null = null;
   let forgetRelease: (() => void) | null = null;
 
@@ -302,7 +303,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     if (!args.text) {
       handle.setAttribute('aria-describedby', [describedBy, instructions.id].filter(Boolean).join(' '));
     }
-    return once(() => {
+    const release = once(() => {
+      releases.delete(release);
       if (items.get(args.element) === registration) items.delete(args.element);
       if (handles.get(handle) === registration) {
         handles.delete(handle);
@@ -313,6 +315,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         else handle.removeAttribute('aria-describedby');
       }
     });
+    releases.add(release);
+    return release;
   }
 
   function installDocument(document: Document) {
@@ -358,7 +362,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   }
 
   function onHandleKeyDown(event: KeyboardEvent): void {
-    if (destroyed || session || pending || event.key !== ' ' || event.defaultPrevented) return;
+    if (destroyed || session || pending || event.key !== ' ' || event.repeat || event.defaultPrevented) return;
     const target = eventElement(event.target);
     if (target?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     const registration = target ? handles.get(target as HTMLElement) : undefined;
@@ -479,7 +483,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     }
     if (current.mode !== 'SNAP') return;
     if (event.key === ' ' || event.key === 'Enter') {
-      void drop('DROP');
+      if (!event.repeat) void drop('DROP');
     } else if (event.key in arrows) {
       moveByKey(current, arrows[event.key as keyof typeof arrows]);
     } else if (event.key !== 'Tab') {
@@ -495,6 +499,10 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
 
   function onContextMenu(event: Event): void {
     if (!pending && !session) return;
+    if (!session && pending?.pointerType === 'mouse') {
+      clearPending();
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
   }
@@ -602,6 +610,11 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     if (pending?.timer) clearTimeout(pending.timer);
     pending = null;
 
+    const pressedNow = registrationFor(pressed);
+    if (!pressedNow || !closestContainer(pressedNow)) {
+      removeWindowListeners();
+      return;
+    }
     options.onBeforeCapture?.({ draggableId: pressed.id, mode });
     for (const animation of settling) animation.finish();
     settling.clear();
@@ -735,6 +748,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     if (!customPreview) standOnBackground(preview, registration.element);
     options.onPreview?.(preview, registration.element);
     document.body.appendChild(overlay);
+    raiseAboveTopLayer(overlay, registration.element);
     for (const [copy, left, top] of copied?.scrolled ?? []) {
       copy.scrollLeft = left;
       copy.scrollTop = top;
@@ -889,7 +903,10 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       const neighbour = neighbourOf(current, from.container, direction);
       if (neighbour) next = { container: neighbour, index: indexNear(current, neighbour) };
     }
-    if (!next) return;
+    if (!next) {
+      announceMove(current);
+      return;
+    }
 
     const previous = current.destination?.container ?? null;
     current.destination = next;
@@ -1528,7 +1545,9 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       destroyed = true;
       clearPending();
       forgetRelease?.();
-      if (session && !session.preparing) cleanup(session);
+      if (session?.land) session.land();
+      else if (session && !session.preparing) finish(session, { ...startOf(session), destination: null, combine: null, reason: 'CANCEL' });
+      for (const release of [...releases]) release();
       for (const { view, instructions, liveRegion } of documents.values()) {
         view.removeEventListener('pointerdown', onPointerDown, true);
         view.removeEventListener('keydown', onHandleKeyDown, true);
@@ -1567,6 +1586,19 @@ const arrows = {
 
 function centreOf(box: Box): { x: number; y: number } {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+function raiseAboveTopLayer(overlay: HTMLElement, source: HTMLElement): void {
+  let raised = false;
+  try {
+    raised = !!source.closest(':modal, :popover-open') && typeof overlay.showPopover === 'function';
+  } catch {}
+  if (!raised) return;
+  overlay.setAttribute('popover', 'manual');
+  Object.assign(overlay.style, { width: 'auto', height: 'auto', maxWidth: 'none', maxHeight: 'none', margin: '0', padding: '0', border: '0', background: 'transparent', overflow: 'visible' });
+  try {
+    overlay.showPopover();
+  } catch {}
 }
 
 function hiddenText(document: Document, id: string): HTMLElement {
