@@ -241,6 +241,7 @@ export function createGrid(options: GridOptions = {}): GridController {
       if (pending && event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        swallowRelease(pending.pointerId);
         cancel();
       }
       return;
