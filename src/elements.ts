@@ -3,6 +3,52 @@ import { combine, reorder } from './util';
 import type { Cleanup, ElementDragEventPayload } from './types';
 
 const itemType = '0001-drag-list-item';
+const instructionsId = '0001-drag-handle-instructions';
+const modified = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey;
+
+export type DragReorderDetail = {
+  sourceValue: string;
+  targetValue: string;
+  startIndex: number;
+  finishIndex: number;
+  values: string[];
+};
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'drag-list': DragListElement;
+    'drag-item': DragItemElement;
+    'drag-handle': DragHandleElement;
+  }
+  interface HTMLElementEventMap {
+    '0001-drag-reorder': CustomEvent<DragReorderDetail>;
+  }
+}
+
+function hide(element: HTMLElement): void {
+  Object.assign(element.style, {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    margin: '-1px',
+    padding: '0',
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+    border: '0',
+  });
+}
+
+function instructions(document: Document): string {
+  if (!document.getElementById(instructionsId)) {
+    const element = document.createElement('div');
+    element.id = instructionsId;
+    element.textContent = 'Use the arrow keys to move this item, or Home and End to move it to the start or end.';
+    hide(element);
+    document.body.append(element);
+  }
+  return instructionsId;
+}
 
 export class DragListElement extends HTMLElement {
   #liveRegion: HTMLElement | null = null;
@@ -15,11 +61,11 @@ export class DragListElement extends HTMLElement {
     this.#liveRegion = this.querySelector('[data-0001-drag-live-region]');
 
     if (!this.#liveRegion) {
-      this.#liveRegion = document.createElement('div');
+      this.#liveRegion = this.ownerDocument.createElement('div');
       this.#liveRegion.setAttribute('data-0001-drag-live-region', '');
       this.#liveRegion.setAttribute('aria-live', 'polite');
       this.#liveRegion.setAttribute('aria-atomic', 'true');
-      this.#liveRegion.hidden = true;
+      hide(this.#liveRegion);
       this.append(this.#liveRegion);
     }
   }
@@ -33,7 +79,13 @@ export class DragListElement extends HTMLElement {
     const startIndex = items.findIndex((item) => item.value === sourceValue);
     const finishIndex = items.findIndex((item) => item.value === targetValue);
 
-    if (startIndex < 0 || finishIndex < 0 || startIndex === finishIndex) {
+    if (startIndex < 0 || finishIndex < 0) {
+      return;
+    }
+
+    if (startIndex === finishIndex) {
+      const item = items[startIndex];
+      this.#announce(`${item?.label ?? sourceValue} is at position ${startIndex + 1} of ${items.length}.`);
       return;
     }
 
@@ -49,7 +101,7 @@ export class DragListElement extends HTMLElement {
 
     this.#announce(`${label} moved to position ${position} of ${count}.`);
     this.dispatchEvent(
-      new CustomEvent('0001-drag-reorder', {
+      new CustomEvent<DragReorderDetail>('0001-drag-reorder', {
         bubbles: true,
         detail: {
           sourceValue,
@@ -121,7 +173,10 @@ export class DragItemElement extends HTMLElement {
             value: this.value,
             label: this.label,
           }),
-          onDragStart: (payload) => this.#emit('0001-drag-start', payload),
+          onDragStart: (payload) => {
+            this.setAttribute('data-dragging', '');
+            this.#emit('0001-drag-start', payload);
+          },
           onDropTargetChange: (payload) => this.#emit('0001-drag-target-change', payload),
           onDrag: (payload) => this.#emit('0001-drag-move', payload),
           onDrop: (payload) => {
@@ -198,6 +253,10 @@ export class DragHandleElement extends HTMLElement {
       this.setAttribute('aria-label', item ? `Move ${item.label}` : 'Move item');
     }
 
+    if (!this.hasAttribute('aria-describedby')) {
+      this.setAttribute('aria-describedby', instructions(this.ownerDocument));
+    }
+
     this.addEventListener('keydown', this.#onKeyDown);
   }
 
@@ -209,7 +268,7 @@ export class DragHandleElement extends HTMLElement {
     const item = getClosestDragItem(this);
     const list = item?.list ?? null;
 
-    if (!item || !list) {
+    if (!item || !list || modified(event)) {
       return;
     }
 
