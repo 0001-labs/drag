@@ -30,15 +30,15 @@ export function reorder<T>(args: {
   const { list, startIndex, finishIndex } = args;
 
   if (!Number.isInteger(startIndex) || !Number.isInteger(finishIndex)) {
-    throw new TypeError('reorder indexes must be integers.');
+    throw new TypeError(`reorder needs whole-number indexes, got startIndex ${String(startIndex)} and finishIndex ${String(finishIndex)}.`);
   }
 
   if (startIndex < 0 || startIndex >= list.length) {
-    throw new RangeError('startIndex is outside the list.');
+    throw new RangeError(`startIndex ${startIndex} is outside a list of ${list.length}.`);
   }
 
   if (finishIndex < 0 || finishIndex >= list.length) {
-    throw new RangeError('finishIndex is outside the list.');
+    throw new RangeError(`finishIndex ${finishIndex} is outside a list of ${list.length}.`);
   }
 
   if (startIndex === finishIndex) {
