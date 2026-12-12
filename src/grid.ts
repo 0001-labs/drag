@@ -114,9 +114,11 @@ export function createGrid(options: GridOptions = {}): GridController {
   let session: Session | null = null;
   let destroyed = false;
   let liveRegion: HTMLElement | null = null;
+  let forgetRelease: (() => void) | null = null;
 
   function surface(args: GridSurfaceArgs): Cleanup {
     const registration: Surface = { element: args.element, unit: args.unit, press: args.press };
+    liveRegion ??= hiddenText(args.element.ownerDocument);
     surfaces.set(args.element, registration);
     const down = (event: PointerEvent) => {
       if (registration.press) onPress(event, registration, registration.press);
@@ -140,6 +142,7 @@ export function createGrid(options: GridOptions = {}): GridController {
   }
 
   function onPress(event: PointerEvent, registration: Surface, ask: NonNullable<GridSurfaceArgs['press']>): void {
+    forgetRelease?.();
     if (destroyed || session || pending) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const input: Pending['input'] = event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse';
@@ -181,6 +184,16 @@ export function createGrid(options: GridOptions = {}): GridController {
   }
 
   function onPointerMove(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      if (pending && event.pointerId === pending.pointerId) {
+        const gesture = pending.gesture, drag = pendingDrag(pending);
+        clearPending();
+        gesture.onCancel?.(drag);
+      } else if (session && session.input !== 'keyboard' && event.pointerId === session.pointerId) {
+        end('cancel');
+      }
+      return;
+    }
     const client = pointOf(event);
     if (pending && event.pointerId === pending.pointerId) {
       if (Math.hypot(client.x - pending.startX, client.y - pending.startY) < settings.dragDistance) return;
@@ -233,11 +246,12 @@ export function createGrid(options: GridOptions = {}): GridController {
       return;
     }
     if (event.key === 'Escape') {
+      if (current.input !== 'keyboard') swallowRelease(current.pointerId);
       end('cancel');
     } else if (current.input !== 'keyboard') {
       return;
     } else if (event.key === 'Enter' || event.key === ' ') {
-      end('drop');
+      if (!event.repeat) end('drop');
     } else if (event.key in arrows) {
       const by = event.shiftKey ? settings.step : 1;
       const arrow = arrows[event.key as keyof typeof arrows];
@@ -262,6 +276,12 @@ export function createGrid(options: GridOptions = {}): GridController {
   }
 
   function onContextMenu(event: Event): void {
+    if (pending && !session && pending.input === 'mouse') {
+      const gesture = pending.gesture, drag = pendingDrag(pending);
+      clearPending();
+      gesture.onCancel?.(drag);
+      return;
+    }
     if (pending || session) event.preventDefault();
   }
 
@@ -278,7 +298,28 @@ export function createGrid(options: GridOptions = {}): GridController {
     if (session && session.input !== 'keyboard') moveTo(session);
   }
 
+  function onPointerDown(): void {
+    if (session?.input === 'keyboard') end('cancel');
+  }
+
+  function swallowRelease(pointerId: number): void {
+    forgetRelease?.();
+    const released = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) return;
+      forgetRelease?.();
+      if (event.type === 'pointerup') suppressClick();
+    };
+    window.addEventListener('pointerup', released, true);
+    window.addEventListener('pointercancel', released, true);
+    forgetRelease = () => {
+      forgetRelease = null;
+      window.removeEventListener('pointerup', released, true);
+      window.removeEventListener('pointercancel', released, true);
+    };
+  }
+
   function addWindowListeners(): void {
+    window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('pointermove', onPointerMove, true);
     window.addEventListener('pointerup', onPointerUp, true);
     window.addEventListener('pointercancel', onPointerCancel, true);
@@ -290,6 +331,7 @@ export function createGrid(options: GridOptions = {}): GridController {
   }
 
   function removeWindowListeners(): void {
+    window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('pointermove', onPointerMove, true);
     window.removeEventListener('pointerup', onPointerUp, true);
     window.removeEventListener('pointercancel', onPointerCancel, true);
@@ -436,6 +478,7 @@ export function createGrid(options: GridOptions = {}): GridController {
     if (destroyed) return;
     cancel();
     destroyed = true;
+    forgetRelease?.();
     surfaces.clear();
     removeWindowListeners();
     liveRegion?.remove();
