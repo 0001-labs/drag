@@ -186,6 +186,7 @@ type ContainerSnapshot = {
   slots: Slot[];
   room: number;
   marginStart: number;
+  reversed: boolean;
   scale: number;
   isHome: boolean;
   flow: { items: FlowItem[]; source: FlowItem; flow: Flow; origin: number } | null;
@@ -677,6 +678,11 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         }
         slots.push({ item: member, original, box: memberBox });
       });
+      const reversed = flowItems.length > 1
+        ? flowItems[1].start < flowItems[0].start
+        : vertical
+          ? /flex/.test(style.display) && style.flexDirection === 'column-reverse'
+          : (style.direction === 'rtl') !== (/flex/.test(style.display) && style.flexDirection === 'row-reverse');
       const ancestors = scrollParents(candidate.element).map(element => {
         let scroller = scrollers.get(element);
         if (!scroller) {
@@ -690,16 +696,17 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         box,
         scale,
         gap,
-        paddingStart: parsePixels(vertical ? style.paddingTop : style.paddingLeft) * scale,
+        paddingStart: parsePixels(vertical ? (reversed ? style.paddingBottom : style.paddingTop) : (reversed ? style.paddingRight : style.paddingLeft)) * scale,
         scrollers: ancestors,
         horizontalScroll: !vertical && (style.overflowX === 'auto' || style.overflowX === 'scroll') && candidate.element.scrollWidth > candidate.element.clientWidth
           ? { liftLeft: candidate.element.scrollLeft } : undefined,
         hitArea: candidate.hitArea ? { element: candidate.hitArea, scrollers: scrollParents(candidate.hitArea) } : null,
         slots,
         room: candidate.still ? 0 : (vertical ? liftBox.height + margins.vertical * itemScale : liftBox.width + margins.horizontal * itemScale) + gap,
-        marginStart: (vertical ? margins.top : margins.left) * itemScale,
+        marginStart: (vertical ? (reversed ? margins.vertical - margins.top : margins.top) : (reversed ? margins.horizontal - margins.left : margins.left)) * itemScale,
+        reversed,
         isHome,
-        flow: candidate.still ? null : flowOf(style, box, scale, vertical, flowItems, isHome ? flowItems[sourceIndex] : along(registration.element, liftBox)),
+        flow: candidate.still || reversed ? null : flowOf(style, box, scale, vertical, flowItems, isHome ? flowItems[sourceIndex] : along(registration.element, liftBox)),
       });
     }
 
@@ -894,7 +901,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   function moveByKey(current: Session, direction: { x: number; y: number }): void {
     const from = current.destination ?? { container: current.home, index: current.sourceIndex };
     const vertical = from.container.registration.axis === 'vertical';
-    const along = vertical ? direction.y : direction.x;
+    const along = (vertical ? direction.y : direction.x) * (from.container.reversed ? -1 : 1);
     let next: NonNullable<Session['destination']> | null = null;
 
     if (along !== 0) {
@@ -941,11 +948,12 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const vertical = snapshot.registration.axis === 'vertical';
     const offset = offsetOf(current, snapshot);
     const placed = parseTranslate(current.preview.style.transform);
-    const centre = vertical
+    const drawn = vertical
       ? current.liftBox.top + placed.y + current.liftBox.height / 2
       : current.liftBox.left + placed.x + current.liftBox.width / 2;
+    const centre = snapshot.reversed ? -drawn : drawn;
     return snapshot.slots.filter((slot) => {
-      const start = baselineStart(current, snapshot, slot) - (vertical ? offset.y : offset.x);
+      const start = baselineStart(current, snapshot, slot) - alongOffset(snapshot, offset);
       return start + (vertical ? slot.box.height : slot.box.width) / 2 < centre;
     }).length;
   }
@@ -987,14 +995,15 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       vertical
         ? current.lockAxis === 'x' ? 0 : current.lastY - current.startY
         : current.lockAxis === 'y' ? 0 : current.lastX - current.startX;
-    return { start: liftStart + moved, end: liftStart + moved + size };
+    const start = liftStart + moved;
+    return snapshot.reversed ? { start: -(start + size), end: -start } : { start, end: start + size };
   }
 
   function combineIn(current: Session, snapshot: ContainerSnapshot): Slot | null {
     const destination = current.destination;
     if (!destination || destination.container !== snapshot || !snapshot.registration.isCombineEnabled()) return null;
     const vertical = snapshot.registration.axis === 'vertical';
-    const scrolled = vertical ? offsetOf(current, snapshot).y : offsetOf(current, snapshot).x;
+    const scrolled = alongOffset(snapshot, offsetOf(current, snapshot));
     const dragged = spanOf(current, snapshot);
     return snapshot.slots.find((slot, position) => {
       const size = vertical ? slot.box.height : slot.box.width;
@@ -1018,16 +1027,16 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const vertical = snapshot.registration.axis === 'vertical';
     const offset = offsetOf(current, snapshot);
     const { start: draggedStart, end: draggedEnd } = spanOf(current, snapshot);
-    const scrolled = vertical ? offset.y : offset.x;
+    const scrolled = alongOffset(snapshot, offset);
     if (snapshot.horizontalScroll) {
       const viewport = containerBox(current, snapshot);
       return snapshot.slots.filter(slot => {
-        const start = slot.box.left - scrolled;
+        const start = slot.box.left - offset.x;
         const end = start + slot.box.width;
         const visibleStart = Math.max(start, viewport.left);
         const visibleEnd = Math.min(end, viewport.left + viewport.width);
         const centre = visibleStart < visibleEnd ? (visibleStart + visibleEnd) / 2 : (start + end) / 2;
-        return centre < current.lastX;
+        return snapshot.reversed ? centre > current.lastX : centre < current.lastX;
       }).length;
     }
     const centres = snapshot.slots.map((slot) => baselineStart(current, snapshot, slot) - scrolled + (vertical ? slot.box.height : slot.box.width) / 2);
@@ -1046,8 +1055,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   }
 
   function baselineStart(current: Session, snapshot: ContainerSnapshot, slot: Slot): number {
-    const vertical = snapshot.registration.axis === 'vertical';
-    const start = vertical ? slot.box.top : slot.box.left;
+    const start = leading(snapshot, slot.box);
     return snapshot.isHome && slot.original > current.sourceIndex ? start - snapshot.room : start;
   }
 
@@ -1066,7 +1074,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
           if (snapshot.isHome && slot.original > current.sourceIndex) value -= snapshot.room;
           if (destination?.container === snapshot && position >= destination.index) value += snapshot.room;
         }
-        shift(current, slot.item.element, value, snapshot);
+        shift(current, slot.item.element, snapshot.reversed ? -value : value, snapshot);
       });
     }
 
@@ -1216,8 +1224,11 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       const offset = offsetOf(current, container);
       const index = container.slots.indexOf(slot);
       const along = baselineStart(current, container, slot) + (current.destination && index >= current.destination.index ? container.room : 0);
-      const x = (vertical ? slot.box.left : along) - offset.x - current.liftBox.left;
-      const y = (vertical ? along : slot.box.top) - offset.y - current.liftBox.top;
+      const flowNow = along - alongOffset(container, offset);
+      const length = vertical ? current.liftBox.height : current.liftBox.width;
+      const alongNow = container.reversed ? -flowNow - length : flowNow;
+      const x = (vertical ? slot.box.left - offset.x : alongNow) - current.liftBox.left;
+      const y = (vertical ? alongNow : slot.box.top - offset.y) - current.liftBox.top;
       const { maxDuration, easing } = settings.drop;
       if (reducedMotion) {
         finish(current, result);
@@ -1362,14 +1373,14 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const flowed = still ? null : flowOrder(current, snapshot)?.source ?? null;
 
     if (snapshot.isHome && destination.index === current.sourceIndex) {
-      start = vertical ? current.liftBox.top : current.liftBox.left;
+      start = leading(snapshot, current.liftBox);
     } else if (flowed !== null) {
       start = flowed;
     } else if (over) {
-      start = vertical ? over.box.top : over.box.left;
+      start = leading(snapshot, over.box);
     } else if (still && slots.length > 0) {
       const last = slots[slots.length - 1];
-      start = (vertical ? last.box.top + last.box.height : last.box.left + last.box.width) + snapshot.gap;
+      start = leading(snapshot, last.box) + (vertical ? last.box.height : last.box.width) + snapshot.gap;
     } else if (destination.index < slots.length) {
       start = baselineStart(current, snapshot, slots[destination.index]);
     } else if (slots.length > 0) {
@@ -1377,7 +1388,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       const size = vertical ? current.liftBox.height : current.liftBox.width;
       start = baselineStart(current, snapshot, last) + (vertical ? last.box.height : last.box.width) + snapshot.room - size;
     } else {
-      start = (vertical ? snapshot.box.top : snapshot.box.left) + snapshot.paddingStart + snapshot.marginStart;
+      start = leading(snapshot, snapshot.box) + snapshot.paddingStart + snapshot.marginStart;
     }
 
     const crossInHome = vertical ? current.liftBox.left - current.home.box.left : current.liftBox.top - current.home.box.top;
@@ -1387,7 +1398,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         : current.liftBox.top
       : (vertical ? snapshot.box.left : snapshot.box.top) + crossInHome;
 
-    const startNow = start - (vertical ? offset.y : offset.x);
+    const flowNow = start - alongOffset(snapshot, offset);
+    const startNow = snapshot.reversed ? -flowNow - (vertical ? current.liftBox.height : current.liftBox.width) : flowNow;
     const crossNow = cross - (vertical ? offset.x : offset.y);
     return {
       x: (vertical ? crossNow : startNow) - current.liftBox.left,
@@ -1413,6 +1425,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const view = current.overlay.ownerDocument.defaultView ?? window;
     if (siblings.length) {
       view.requestAnimationFrame(() => {
+        if (session && session !== current) return;
         const now = scrollOffsets(siblings);
         for (const element of siblings) if (element.isConnected) reportDrop(element, resting.get(element)!, unscrolled(measure(element), scrolled.get(element)!, now.get(element)!));
       });
@@ -1420,6 +1433,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const committed = options.onMovement ? current.committed : undefined;
     if (committed) {
       view.requestAnimationFrame(() => {
+        if (session && session !== current) return;
         const elements = [...committed.boxes.keys()].filter((element) => element.isConnected);
         const now = scrollOffsets(elements);
         for (const element of elements) reportDrop(element, committed.boxes.get(element)!, unscrolled(restingBox(element, current.shifts), committed.scrolled.get(element)!, now.get(element)!));
@@ -1650,6 +1664,17 @@ function intersect(a: Box, b: Box): Box {
 
 function contains(box: Box, x: number, y: number): boolean {
   return x >= box.left && x < box.left + box.width && y >= box.top && y < box.top + box.height;
+}
+
+function leading(snapshot: ContainerSnapshot, box: Box): number {
+  const vertical = snapshot.registration.axis === 'vertical';
+  const start = vertical ? box.top : box.left;
+  return snapshot.reversed ? -(start + (vertical ? box.height : box.width)) : start;
+}
+
+function alongOffset(snapshot: ContainerSnapshot, offset: { x: number; y: number }): number {
+  const value = snapshot.registration.axis === 'vertical' ? offset.y : offset.x;
+  return snapshot.reversed ? -value : value;
 }
 
 function flowOf(style: CSSStyleDeclaration, box: Box, scale: number, vertical: boolean, items: FlowItem[], source: FlowItem): ContainerSnapshot['flow'] {
