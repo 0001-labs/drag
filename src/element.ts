@@ -235,13 +235,13 @@ function onDragOver(event: DragEvent): void {
     return;
   }
 
-  event.preventDefault();
   updateLocation(session, event);
 
   const innermost = session.location.current.dropTargets.at(0);
 
-  if (event.dataTransfer && innermost) {
-    event.dataTransfer.dropEffect = innermost.dropEffect;
+  if (innermost) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = innermost.dropEffect;
   }
 
   scheduleDrag(session, event);
@@ -363,7 +363,20 @@ function resolveLocation(session: DragSession, event: DragEvent): DragLocation {
     element = element.parentElement;
   }
 
-  return { input, dropTargets: records };
+  return { input, dropTargets: [...stickyTargets(session, records, input, event), ...records] };
+}
+
+function stickyTargets(session: DragSession, records: DropTargetRecord[], input: DragLocation['input'], event: DragEvent): DropTargetRecord[] {
+  const innermost = records.at(0)?.element;
+  const kept: DropTargetRecord[] = [];
+  for (const record of session.location.current.dropTargets) {
+    if (records.some((next) => next.element === record.element)) break;
+    const target = dropTargets.get(record.element);
+    if (!target || !record.element.isConnected || (innermost && !innermost.contains(record.element))) continue;
+    const payload = createPayload(session, { input, dropTargets: records }, { dropTargets: session.location.current.dropTargets }, session.location.initial, event);
+    if (target.getIsSticky(payload)) kept.push(record);
+  }
+  return kept;
 }
 
 function createPayload(
