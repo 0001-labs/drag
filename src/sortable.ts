@@ -231,7 +231,7 @@ type Session = {
   dropping: boolean;
   preparing?: boolean;
   land?: () => void;
-  committed?: { boxes: Map<HTMLElement, Box>; scrollX: number; scrollY: number };
+  committed?: { boxes: Map<HTMLElement, Box>; scrolled: Map<HTMLElement, { x: number; y: number }> };
   landing?: { element: HTMLElement; visibility: string };
   combine: { container: ContainerSnapshot; slot: Slot } | null;
   lockAxis: 'x' | 'y' | undefined;
@@ -362,6 +362,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   }
 
   function onHandleKeyDown(event: KeyboardEvent): void {
+    if (event.key === ' ' && !event.repeat && session?.dropping && !pending) session.land?.();
     if (destroyed || session || pending || event.key !== ' ' || event.repeat || event.defaultPrevented) return;
     const target = eventElement(event.target);
     if (target?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
@@ -1256,7 +1257,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     let finalBox: Box | null = null;
     const settle = (siblings: HTMLElement[], before: Map<HTMLElement, DOMRect>, resting: Map<HTMLElement, Box>) => {
       const displaced = new Map<HTMLElement, { x: number; y: number }>();
-      current.committed = { boxes: new Map(), scrollX: view.scrollX, scrollY: view.scrollY };
+      current.committed = { boxes: new Map(), scrolled: scrollOffsets(siblings) };
       for (const element of siblings) {
         if (!element.isConnected || element === finalElement) continue;
         const old = before.get(element)!, next = element.getBoundingClientRect();
@@ -1403,6 +1404,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const at = announcement(current);
     const siblings = options.onMovement && !current.preparing ? siblingsOf(current) : [];
     const resting = restingBoxes(current, siblings);
+    const scrolled = scrollOffsets(siblings);
     try {
       options.onDragEnd?.(result);
     } finally {
@@ -1411,18 +1413,16 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const view = current.overlay.ownerDocument.defaultView ?? window;
     if (siblings.length) {
       view.requestAnimationFrame(() => {
-        for (const element of siblings) if (element.isConnected) reportDrop(element, resting.get(element)!, element.getBoundingClientRect());
+        const now = scrollOffsets(siblings);
+        for (const element of siblings) if (element.isConnected) reportDrop(element, resting.get(element)!, unscrolled(measure(element), scrolled.get(element)!, now.get(element)!));
       });
     }
     const committed = options.onMovement ? current.committed : undefined;
     if (committed) {
       view.requestAnimationFrame(() => {
-        const scrolledX = view.scrollX - committed.scrollX, scrolledY = view.scrollY - committed.scrollY;
-        for (const [element, box] of committed.boxes) {
-          if (!element.isConnected) continue;
-          const now = restingBox(element, current.shifts);
-          reportDrop(element, box, { ...now, left: now.left + scrolledX, top: now.top + scrolledY });
-        }
+        const elements = [...committed.boxes.keys()].filter((element) => element.isConnected);
+        const now = scrollOffsets(elements);
+        for (const element of elements) reportDrop(element, committed.boxes.get(element)!, unscrolled(restingBox(element, current.shifts), committed.scrolled.get(element)!, now.get(element)!));
       });
     }
     if (result.combine && current.combine) announce(messages.combined(current.item.label(), current.combine.slot.item.label()));
@@ -1680,6 +1680,33 @@ function restingBox(element: HTMLElement, shifts: Map<HTMLElement, { scale: numb
     top += (target.y - now.y) * scale;
   }
   return { ...box, left, top };
+}
+
+function scrollOffsets(elements: HTMLElement[]): Map<HTMLElement, { x: number; y: number }> {
+  const byParent = new Map<Element | null, { x: number; y: number }>();
+  return new Map(elements.map((element) => {
+    let offset = byParent.get(element.parentElement);
+    if (!offset) {
+      const view = element.ownerDocument.defaultView ?? window;
+      const { body, documentElement } = element.ownerDocument;
+      let x = 0, y = 0, fixed = false;
+      for (let node = element.parentElement; node && node !== body && node !== documentElement && !fixed; node = node.parentElement) {
+        const style = view.getComputedStyle(node);
+        if (/^(auto|scroll|overlay)$/.test(style.overflowX) || /^(auto|scroll|overlay)$/.test(style.overflowY)) {
+          x += node.scrollLeft;
+          y += node.scrollTop;
+        }
+        fixed = style.position === 'fixed';
+      }
+      offset = fixed ? { x, y } : { x: x + view.scrollX, y: y + view.scrollY };
+      byParent.set(element.parentElement, offset);
+    }
+    return [element, offset];
+  }));
+}
+
+function unscrolled(box: Box, then: { x: number; y: number }, now: { x: number; y: number }): Box {
+  return { ...box, left: box.left + now.x - then.x, top: box.top + now.y - then.y };
 }
 
 function parsePixels(value: string): number {
