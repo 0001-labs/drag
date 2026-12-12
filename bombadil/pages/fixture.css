@@ -147,3 +147,32 @@ drag-handle::before {
   background: var(--ds-text-color);
   color: var(--ds-background);
 }
+
+.fixture-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--square) * 2);
+}
+
+.fixture-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: calc(var(--square) * 10);
+  min-height: calc(var(--square) * 8);
+  padding: 4px;
+  box-sizing: border-box;
+  background: var(--fill);
+}
+
+.fixture-column h2 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.fixture-card {
+  min-height: var(--square);
+  padding: 2px 4px;
+  background: var(--ds-background);
+  cursor: grab;
+}

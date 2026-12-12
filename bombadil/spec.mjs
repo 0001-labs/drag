@@ -21,6 +21,8 @@ export const {
   api_explains_itself,
   destroy_leaves_no_trace,
   keys_do_not_click,
+  drop_is_offered_only_over_targets,
+  sticky_targets_stay,
   drag_leaves_no_trace,
   live_regions_are_heard,
   handles_are_named_and_described,

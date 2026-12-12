@@ -7,7 +7,7 @@ export { noUncaughtExceptions, noConsoleErrors } from '@antithesishq/bombadil/br
 const KEYS = [32, 13, 27, 9, 37, 38, 39, 40, 36, 35];
 export const PROBED = ['items_survive_a_drag', 'focus_returns_after_keyboard_drag', 'drop_moves_once', 'drop_lands_where_reported', 'announcement_matches_drop', 'a_drag_always_ends',
   'live_region_ready_before_it_speaks', 'key_repeat_is_ignored', 'every_key_is_answered', 'escape_stays_with_the_drag', 'context_menu_opens', 'release_click_is_swallowed',
-  'every_capture_ends', 'dragging_is_marked', 'modified_keys_pass_through', 'api_explains_itself', 'destroy_leaves_no_trace', 'keys_do_not_click'];
+  'every_capture_ends', 'dragging_is_marked', 'modified_keys_pass_through', 'api_explains_itself', 'destroy_leaves_no_trace', 'keys_do_not_click', 'drop_is_offered_only_over_targets', 'sticky_targets_stay'];
 const NOTICES = /Transition was (aborted|skipped)/;
 
 const pointer = (window, target, type, x, y, init) => target.dispatchEvent(new window.PointerEvent(type, {
@@ -71,19 +71,22 @@ const modifiedKey = registerCustomAction('modifiedKey', async (document, window,
   await pause(window, 20);
 });
 
-const nativeDrag = registerCustomAction('nativeDrag', async (document, window, from, to, how) => {
+const nativeDrag = registerCustomAction('nativeDrag', async (document, window, from, path, how) => {
   const source = document.elementFromPoint(from[0], from[1]);
   if (!source) return;
   const data = new window.DataTransfer();
   const fire = (target, type, at) => target.dispatchEvent(new window.DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: data, clientX: at[0], clientY: at[1] }));
   fire(source, 'dragstart', from);
   await pause(window, 30);
-  const target = document.elementFromPoint(to[0], to[1]) ?? document.body;
-  fire(target, 'dragenter', to);
-  fire(target, 'dragover', to);
-  await pause(window, 30);
-  if (how === 'drop') fire(target, 'drop', to);
-  fire(source, 'dragend', to);
+  let target = source, offered = false;
+  for (const at of path) {
+    target = document.elementFromPoint(at[0], at[1]) ?? document.body;
+    fire(target, 'dragenter', at);
+    offered = !fire(target, 'dragover', at);
+    await pause(window, 30);
+  }
+  if (how === 'drop' && offered) fire(target, 'drop', path.at(-1));
+  fire(source, 'dragend', path.at(-1));
 });
 
 const repeated = registerCustomAction('repeated', async (document, window, name) => {
@@ -128,7 +131,7 @@ export function dragSpec() {
     const overlay = document.querySelector('[data-drag-overlay]');
     const topLayer = [...document.querySelectorAll('dialog, [popover]')].filter((element) => element !== overlay && element.matches(':modal, :popover-open'));
     const buried = overlay && preview && topLayer.length && !overlay.matches(':popover-open') ? [`the preview is under ${name(topLayer[0])}`] : [];
-    const grabbable = [...document.querySelectorAll('[data-drag-handle], drag-item, .fixture-tile, .fixture-piece')].filter(outside).map(box).filter(shown).slice(0, 40);
+    const grabbable = [...document.querySelectorAll('[data-drag-handle], drag-item, .fixture-tile, .fixture-piece, .fixture-card')].filter(outside).map(box).filter(shown).slice(0, 40);
     const zones = [...document.querySelectorAll('[data-list], .play-column__cells, .play-list__columns, .fixture-tiles, .fixture-surface, .fixture-scroller, .play-board-scroller')].map(box).filter(shown).slice(0, 30);
     return {
       path: window.location.pathname + window.location.search,
@@ -175,7 +178,7 @@ export function dragSpec() {
         touchDrag([start.x, start.y], [start.x, start.y + 40], 40),
         ...['escape', 'blur', 'hidden', 'lost', 'cancel', 'scroll'].map((how) => interrupted([start.x, start.y], [picked[0]?.x ?? start.x, picked[0]?.y ?? start.y + 60], how)),
         contextPress([start.x, start.y]),
-        ...picked.slice(0, 2).map((to) => nativeDrag([start.x, start.y], [to.x, to.y], (to.x + to.y) % 3 ? 'drop' : 'end')),
+        ...picked.slice(0, 3).map((to, index) => nativeDrag([start.x, start.y], [[to.x, to.y], ...(index ? [[Math.round((to.x + start.x) / 2), Math.round((to.y + start.y) / 2)]] : [])], (to.x + to.y) % 3 ? 'drop' : 'end')),
       ];
     });
   });
