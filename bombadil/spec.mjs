@@ -23,6 +23,7 @@ export const {
   keys_do_not_click,
   drop_is_offered_only_over_targets,
   sticky_targets_stay,
+  arrows_move_the_way_they_point,
   drag_leaves_no_trace,
   live_regions_are_heard,
   handles_are_named_and_described,

@@ -66,6 +66,9 @@ addEventListener('pointerdown', () => { if (lifted?.by === 'key') stillLifted('a
 
 let spoken = 0;
 export const said: string[] = [];
+let resized = -Infinity;
+addEventListener('resize', () => { resized = performance.now(); });
+export const resizedAt = (): number => resized;
 const regions = new WeakSet<Node>();
 const listen = (region: Element) => {
   if (regions.has(region)) return;
@@ -93,7 +96,7 @@ export let lastKey = '';
 addEventListener('keydown', (event) => {
   lastKey = event.key;
   activeAtKey = root.hasAttribute('data-drag-active') && !lifted?.landing;
-  if (lifted && !event.repeat && (event.key === ' ' || event.key === 'Enter')) lifted.landing = true;
+  if (lifted && !event.repeat && (event.key === ' ' || event.key === 'Enter' || event.key === 'Escape')) lifted.landing = true;
   if (lifted?.landing && event.key === 'Tab') lifted.pressed = true;
   if (event.repeat) {
     const before = root.hasAttribute('data-drag-active');
@@ -106,6 +109,18 @@ addEventListener('keydown', (event) => {
     setTimeout(() => {
       if (spoken < at && root.hasAttribute('data-drag-active')) problem('every_key_is_answered', `${event.key} during a keyboard carry said nothing`);
     }, 120);
+    const preview = document.querySelector('[data-drag-overlay]')?.firstElementChild;
+    if (preview) {
+      const before = preview.getBoundingClientRect();
+      const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] ?? [0, 0];
+      setTimeout(() => {
+        if (!preview.isConnected || !root.hasAttribute('data-drag-active')) return;
+        const after = preview.getBoundingClientRect();
+        const moved = (after.left - before.left) * way[0] + (after.top - before.top) * way[1];
+        const step = way[0] ? before.width : before.height;
+        if (moved < -step / 2) problem('arrows_move_the_way_they_point', `${event.key} moved ${lifted?.label ?? 'the item'} ${Math.round(-moved)}px the other way`);
+      }, 400);
+    }
   }
 }, true);
 document.addEventListener('keydown', (event) => {

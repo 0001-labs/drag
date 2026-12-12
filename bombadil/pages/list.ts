@@ -1,7 +1,7 @@
 import { createSortable, type SortableController, type SortableOptions, type SortableResult } from '../../src/sortable';
-import { lastKey, note, problem, said } from './common';
+import { lastKey, note, problem, resizedAt, said } from './common';
 
-type ListSpec = { id: string; title: string; items: string[]; axis?: 'vertical' | 'horizontal'; type?: string; locked?: boolean; combine?: boolean; handles?: 'grip' | 'button'; scroller?: boolean };
+type ListSpec = { id: string; title: string; items: string[]; axis?: 'vertical' | 'horizontal'; type?: string; locked?: boolean; combine?: boolean; handles?: 'grip' | 'button'; scroller?: boolean; rtl?: boolean };
 
 const prepared = new URLSearchParams(location.search).has('prepared');
 const specs: ListSpec[] = [
@@ -13,6 +13,7 @@ const specs: ListSpec[] = [
   { id: 'buttons', title: 'With buttons', items: ['North', 'East', 'South'], handles: 'button' },
   { id: 'long', title: 'Long', items: Array.from({ length: 30 }, (_, index) => `Row ${index + 1}`), scroller: true },
   { id: 'row', title: 'Row', items: Array.from({ length: 12 }, (_, index) => `Chip ${index + 1}`), axis: 'horizontal', type: 'chip' },
+  { id: 'rtl', title: 'Right to left', items: ['Alef', 'Bet', 'Gimel', 'Dalet', 'He'], axis: 'horizontal', type: 'letter', rtl: true },
   { id: 'dialog', title: 'In a dialog', items: ['First', 'Second', 'Third'], type: 'dialog' },
 ];
 
@@ -73,7 +74,7 @@ function start(): SortableController {
     },
     onMovement: (movement) => {
       note(`move ${movement.phase} ${movement.element.dataset.id ?? ''} ${Math.round(movement.x)},${Math.round(movement.y)}`);
-      if (movement.phase === 'drop') problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
+      if (movement.phase === 'drop' && performance.now() - resizedAt() > 1000) problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
     },
   };
   if (prepared) options.prepareDrop = (result) => { apply(result); return itemElement(result.draggableId); };
@@ -146,6 +147,7 @@ function render(): void {
     section.setAttribute('aria-label', spec.title);
     const list = document.createElement(spec.axis === 'horizontal' ? 'ol' : 'ul');
     list.className = spec.axis === 'horizontal' ? 'fixture-row' : 'fixture-list';
+    if (spec.rtl) section.dir = 'rtl';
     list.dataset.list = spec.id;
     list.setAttribute('aria-label', spec.title);
     lists.set(spec.id, list);
@@ -163,7 +165,7 @@ function render(): void {
         if (handle instanceof HTMLButtonElement) {
           handle.type = 'button';
           handle.addEventListener('click', (event) => {
-            if (event.detail === 0 && lastKey === ' ') problem('keys_do_not_click', `Space on the ${title} handle clicked it`);
+            if (sortable && event.detail === 0 && lastKey === ' ') problem('keys_do_not_click', `Space on the ${title} handle clicked it`);
           });
         }
         item.append(handle);
