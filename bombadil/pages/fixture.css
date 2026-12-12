@@ -1,0 +1,149 @@
+:root {
+  --square: 20px;
+  --fill: light-dark(var(--ds-slate-light), var(--ds-slate-dark));
+  color: var(--ds-text-color);
+  background: var(--ds-background);
+  font-family: var(--ds-typeface-regular);
+  font-size: var(--ds-type-size-default);
+}
+
+body {
+  margin: 0;
+  padding: var(--square);
+}
+
+h1, h2 {
+  margin: 0 0 var(--square);
+  font-family: var(--ds-typeface-medium);
+  font-size: var(--ds-type-size-default);
+  font-weight: inherit;
+  line-height: var(--square);
+}
+
+.fixture-lists {
+  display: flex;
+  overflow-x: auto;
+  gap: calc(2 * var(--square));
+  align-items: flex-start;
+}
+
+.fixture-lists > section {
+  flex: none;
+}
+.fixture-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 200px;
+  min-height: calc(2 * var(--square));
+  margin: 0;
+  padding: 0 0 calc(2 * var(--square) + var(--drag-reserve, 0px));
+  list-style: none;
+}
+
+.fixture-list[data-drag-over] {
+  outline: 1px dashed var(--ds-text-color-muted);
+}
+
+.fixture-row {
+  display: flex;
+  gap: 4px;
+  width: min(600px, 100%);
+  margin: 0;
+  padding: 0 0 var(--square);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.fixture-item {
+  box-sizing: border-box;
+  min-height: var(--square);
+  padding: 2px 4px;
+  background: var(--fill);
+  line-height: 16px;
+}
+
+.fixture-row .fixture-item {
+  flex: none;
+  width: 80px;
+}
+
+.fixture-item[data-drag-combine] {
+  outline: 2px solid var(--ds-text-color);
+}
+
+.fixture-grip {
+  display: inline-block;
+  width: 16px;
+  margin-right: 4px;
+  text-align: center;
+}
+
+.fixture-scroller {
+  height: 240px;
+  overflow-y: auto;
+}
+
+.fixture-spacer {
+  height: 600px;
+}
+
+drag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 240px;
+}
+
+drag-item {
+  display: flex;
+  gap: 4px;
+  min-height: var(--square);
+  padding: 2px 4px;
+  box-sizing: border-box;
+  background: var(--fill);
+}
+
+drag-handle::before {
+  content: "⠿";
+}
+
+.fixture-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 80px);
+  gap: 4px;
+  max-width: 600px;
+}
+
+.fixture-tile {
+  height: 60px;
+  padding: 4px;
+  box-sizing: border-box;
+  background: var(--fill);
+}
+
+.fixture-tile--wide {
+  grid-column: span 2;
+}
+
+.fixture-surface {
+  position: relative;
+  width: min(600px, 100%);
+  height: 300px;
+  overflow: auto;
+  background-image: linear-gradient(var(--fill) 1px, transparent 1px), linear-gradient(90deg, var(--fill) 1px, transparent 1px);
+  background-size: var(--square) var(--square);
+}
+
+.fixture-surface-inner {
+  width: 1200px;
+  height: 900px;
+}
+
+.fixture-piece {
+  position: absolute;
+  width: 60px;
+  height: 40px;
+  background: var(--ds-text-color);
+  color: var(--ds-background);
+}
