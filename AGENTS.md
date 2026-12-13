@@ -16,7 +16,7 @@ System node: `drag` ([map](https://sy.0001.dev/system?focus=drag)). Selected req
 
 ## Checks and release
 
-Run `vp run check` and `vp run build` for sync integrity, types, lint and package exports.
+Run `vp run check` and `vp run build`, then `vp run bombadil` for the interaction fixtures.
 
 Verify docs edits on https://dr.0001.dev, including Play and its assets.
 

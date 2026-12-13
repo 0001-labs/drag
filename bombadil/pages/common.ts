@@ -103,6 +103,7 @@ new MutationObserver((records) => {
 document.querySelectorAll('[aria-live]').forEach(listen);
 
 let activeAtKey = false;
+let lastArrow: KeyboardEvent | undefined;
 export let lastKey = '';
 addEventListener('keydown', (event) => {
   lastKey = event.key;
@@ -116,6 +117,8 @@ addEventListener('keydown', (event) => {
     }, 0);
   }
   if (activeAtKey && lifted?.by === 'key' && /^Arrow/.test(event.key)) {
+    lastArrow = event;
+    const carry = lifted;
     const at = performance.now();
     setTimeout(() => {
       if (spoken < at && root.hasAttribute('data-drag-active')) problem('every_key_is_answered', `${event.key} during a keyboard carry said nothing`);
@@ -124,13 +127,16 @@ addEventListener('keydown', (event) => {
     if (preview) {
       const before = preview.getBoundingClientRect();
       const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] ?? [0, 0];
-      setTimeout(() => {
-        if (!preview.isConnected || !root.hasAttribute('data-drag-active')) return;
+      const checkDirection = () => {
+        if (lastArrow !== event || lifted !== carry || carry.landing || !preview.isConnected) return;
         const after = preview.getBoundingClientRect();
         const moved = (after.left - before.left) * way[0] + (after.top - before.top) * way[1];
         const step = way[0] ? before.width : before.height;
-        if (moved < -step / 2) problem('arrows_move_the_way_they_point', `${event.key} moved ${lifted?.label ?? 'the item'} ${Math.round(-moved)}px the other way`);
-      }, 400);
+        if (moved < -step / 2) problem('arrows_move_the_way_they_point', `${event.key} moved ${carry.label} ${Math.round(-moved)}px the other way`);
+      };
+      requestAnimationFrame(() => {
+        void Promise.allSettled(preview.getAnimations().map(animation => animation.finished)).then(checkDirection);
+      });
     }
   }
 }, true);

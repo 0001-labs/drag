@@ -951,11 +951,18 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const drawn = vertical
       ? current.liftBox.top + placed.y + current.liftBox.height / 2
       : current.liftBox.left + placed.x + current.liftBox.width / 2;
-    const centre = snapshot.reversed ? -drawn : drawn;
-    return snapshot.slots.filter((slot) => {
-      const start = baselineStart(current, snapshot, slot) - alongOffset(snapshot, offset);
-      return start + (vertical ? slot.box.height : slot.box.width) / 2 < centre;
-    }).length;
+    return indexBefore(current, snapshot, alongOffset(snapshot, offset), snapshot.reversed ? -drawn : drawn);
+  }
+
+  function slotCentre(current: Session, snapshot: ContainerSnapshot, scrolled: number, slot: Slot): number {
+    const size = snapshot.registration.axis === 'vertical' ? slot.box.height : slot.box.width;
+    return baselineStart(current, snapshot, slot) - scrolled + size / 2;
+  }
+
+  function indexBefore(current: Session, snapshot: ContainerSnapshot, scrolled: number, centre: number): number {
+    let index = 0;
+    for (const slot of snapshot.slots) if (slotCentre(current, snapshot, scrolled, slot) < centre) index++;
+    return index;
   }
 
   function placePreview(current: Session, animate: boolean): void {
@@ -1024,33 +1031,31 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   }
 
   function indexIn(current: Session, snapshot: ContainerSnapshot): number {
-    const vertical = snapshot.registration.axis === 'vertical';
     const offset = offsetOf(current, snapshot);
-    const { start: draggedStart, end: draggedEnd } = spanOf(current, snapshot);
-    const scrolled = alongOffset(snapshot, offset);
     if (snapshot.horizontalScroll) {
       const viewport = containerBox(current, snapshot);
-      return snapshot.slots.filter(slot => {
+      let index = 0;
+      for (const slot of snapshot.slots) {
         const start = slot.box.left - offset.x;
         const end = start + slot.box.width;
         const visibleStart = Math.max(start, viewport.left);
         const visibleEnd = Math.min(end, viewport.left + viewport.width);
         const centre = visibleStart < visibleEnd ? (visibleStart + visibleEnd) / 2 : (start + end) / 2;
-        return snapshot.reversed ? centre > current.lastX : centre < current.lastX;
-      }).length;
+        if (snapshot.reversed ? centre > current.lastX : centre < current.lastX) index++;
+      }
+      return index;
     }
-    const centres = snapshot.slots.map((slot) => baselineStart(current, snapshot, slot) - scrolled + (vertical ? slot.box.height : slot.box.width) / 2);
-    const count = centres.length;
-
+    const { start, end } = spanOf(current, snapshot);
+    const scrolled = alongOffset(snapshot, offset);
     if (current.destination?.container !== snapshot) {
-      const centre = (draggedStart + draggedEnd) / 2;
-      return centres.filter((value) => value < centre).length;
+      return indexBefore(current, snapshot, scrolled, (start + end) / 2);
     }
 
+    const { slots } = snapshot;
     let index = current.destination.index;
-    while (index > 0 && draggedStart < centres[index - 1]) index--;
+    while (index > 0 && start < slotCentre(current, snapshot, scrolled, slots[index - 1])) index--;
     if (index !== current.destination.index) return index;
-    while (index < count && draggedEnd > centres[index] + snapshot.room) index++;
+    while (index < slots.length && end > slotCentre(current, snapshot, scrolled, slots[index]) + snapshot.room) index++;
     return index;
   }
 
