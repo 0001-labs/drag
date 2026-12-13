@@ -7,12 +7,9 @@ Thanks for taking the time to improve `@0001-labs/drag`.
 Use pnpm and Node.js 22.12.0 or newer.
 
 ```bash
-pnpm install
-pnpm test
-pnpm typecheck
-pnpm lint
-pnpm build
-pnpm docs:build
+pnpm install --frozen-lockfile
+pnpm run release:check
+pnpm run build
 ```
 
 ## Pull requests
