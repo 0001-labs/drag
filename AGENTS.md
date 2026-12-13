@@ -20,6 +20,8 @@ Run `vp run check` and `vp run build` for sync integrity, types, lint and packag
 
 Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
+**Release immediately.** When a change is done and its checks pass, commit, push and release it at once, without asking.
+
 Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Rerun a failed workflow from GitHub Actions. Drag releases go to `latest`.
 
 ## One settle per drop
