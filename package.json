@@ -65,6 +65,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "vp pack",
+    "deploy": "vp run build && node scripts/site.mjs && vp exec wrangler deploy",
+    "bombadil": "node bombadil/run.mjs",
     "lint": "eslint .",
     "typecheck": "tsrs --noEmit",
     "release": "node scripts/release.mjs",

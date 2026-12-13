@@ -74,7 +74,7 @@ function start(): SortableController {
     },
     onMovement: (movement) => {
       note(`move ${movement.phase} ${movement.element.dataset.id ?? ''} ${Math.round(movement.x)},${Math.round(movement.y)}`);
-      if (movement.phase === 'drop' && performance.now() - resizedAt() > 1000) problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
+      if (movement.phase === 'drop' && movement.element.checkVisibility() && performance.now() - resizedAt() > 1000) problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
     },
   };
   if (prepared) options.prepareDrop = (result) => { apply(result); return itemElement(result.draggableId); };

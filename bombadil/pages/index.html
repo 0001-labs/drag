@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test pages | Drag</title>
+<meta name="description" content="Pages that put every part of Drag through mouse, touch and keyboard, and say when a rule breaks.">
+<link rel="stylesheet" href="./index.css">
+<script type="module" src="./index.js"></script>
+</head>
+<body>
+<main class="fixture-index">
+<h1>Test pages</h1>
+<p>Each page puts one part of Drag through its paces. Drag with a mouse or a finger, or press Tab to reach an item, Space to lift it, the arrow keys to move it, Space to drop and Escape to cancel. The line at the foot of each page says when a rule breaks.</p>
+<dl>
+<dt><a href="./list">Lists</a></dt>
+<dd>Sortable lists with grips and buttons, a locked list, a long list that scrolls, a row, a right-to-left row, a list in a dialog and a switch that turns dragging off.</dd>
+<dt><a href="./list?prepared">Lists, prepared</a></dt>
+<dd>The same lists, with each drop committed through <code>prepareDrop</code> before it lands.</dd>
+<dt><a href="./board">Board</a></dt>
+<dd>Play's board on Drag: cells and whole columns.</dd>
+<dt><a href="./board?cells=many">Crowded board</a></dt>
+<dd>The board with many cells, for scrolling and edge cases.</dd>
+<dt><a href="./elements">Web components</a></dt>
+<dd><code>drag-list</code>, <code>drag-item</code> and <code>drag-handle</code>, with a screen reader's announcements.</dd>
+<dt><a href="./tiles">Tiles</a></dt>
+<dd>Tiles of two widths that push each other aside.</dd>
+<dt><a href="./grid">Grid</a></dt>
+<dd>A piece placed freely on a grid that scrolls, by pointer or with keys.</dd>
+<dt><a href="./native">Native</a></dt>
+<dd>The browser's own drag and drop, with a sticky column and a closed one.</dd>
+<dt><a href="./api">API</a></dt>
+<dd>Errors, double registrations and clean-up, checked as the page loads.</dd>
+</dl>
+</main>
+</body>
+</html>

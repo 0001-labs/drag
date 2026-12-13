@@ -1,13 +1,13 @@
-import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPages } from './build.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const drag = resolve(here, '..');
-const pages = join(here, 'pages');
 const dist = join(drag, 'node_modules/.cache/drag-bombadil');
 const spec = join(here, 'spec.mjs');
 const bombadil = process.env.BOMBADIL ?? resolve(drag, '../../System/node_modules/.bin/bombadil');
@@ -15,19 +15,6 @@ const caches = process.platform === 'darwin' ? join(homedir(), 'Library/Caches/0
 const STARTS = ['/list.html', '/list.html?prepared', '/board.html', '/board.html?cells=many', '/elements.html', '/tiles.html', '/grid.html', '/api.html', '/native.html'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.map': 'application/json' };
 const DETAILS = { preview_is_on_top: 'buried', drag_leaves_no_trace: 'leftovers', live_regions_are_heard: 'silent', handles_are_named_and_described: 'unnamed', preview_matches_item: 'previewOff', no_sideways_page_scroll: 'sideways', no_unhandled_rejections: 'rejections' };
-
-function build() {
-  mkdirSync(dist, { recursive: true });
-  const typed = spawnSync(join(drag, 'node_modules/.bin/tsc'), ['--noEmit', '-p', join(here, 'tsconfig.json')], { encoding: 'utf8' });
-  if (typed.status !== 0) throw new Error(typed.stdout || typed.stderr);
-  const entries = readdirSync(pages).filter((file) => file.endsWith('.ts') && file !== 'common.ts').map((file) => join(pages, file));
-  const built = spawnSync(join(drag, 'node_modules/.bin/esbuild'), [
-    ...entries, '--bundle', '--format=esm', `--outdir=${dist}`, '--loader:.woff2=file', '--loader:.woff=file', '--loader:.svg=file',
-    `--tsconfig=${join(here, 'tsconfig.json')}`, '--log-level=warning', '--define:process.env.NODE_ENV="production"',
-  ], { encoding: 'utf8' });
-  if (built.status !== 0) throw new Error(built.stderr || built.stdout);
-  for (const file of readdirSync(pages).filter((name) => name.endsWith('.html'))) copyFileSync(join(pages, file), join(dist, file));
-}
 
 function serve() {
   const server = createServer((request, response) => {
@@ -88,7 +75,7 @@ async function main() {
   mkdirSync(traces, { recursive: true });
   if (!existsSync(bombadil)) throw new Error(`Bombadil is not at ${bombadil}. Set BOMBADIL to its binary.`);
 
-  build();
+  buildPages(dist);
   const site = await serve();
   const findings = [];
   const failed = [];

@@ -176,3 +176,12 @@ drag-handle::before {
   background: var(--ds-background);
   cursor: grab;
 }
+
+.fixture-report {
+  margin-top: calc(var(--square) * 2);
+  color: var(--ds-text-color-muted);
+}
+
+.fixture-index {
+  max-width: calc(var(--square) * 36);
+}

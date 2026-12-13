@@ -23,8 +23,19 @@ for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'blu
 }
 window.__drag = probe;
 
+const report = document.createElement('p');
+report.className = 'fixture-report';
+report.textContent = 'No broken rule seen on this page.';
+const back = document.createElement('a');
+back.href = './';
+back.textContent = 'All test pages';
+if (location.pathname.startsWith('/test/')) document.body.prepend(back);
+document.body.append(report);
+
 export function problem(kind: string, detail: string): void {
-  if (probe.problems.length < 40) probe.problems.push({ kind, detail: detail.slice(0, 240) });
+  if (probe.problems.length >= 40) return;
+  probe.problems.push({ kind, detail: detail.slice(0, 240) });
+  report.textContent = `Broken: ${probe.problems.slice(-3).map((entry) => `${entry.kind.replaceAll('_', ' ')}, ${entry.detail}`).join(' · ')}`;
 }
 
 const root = document.documentElement;
