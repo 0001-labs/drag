@@ -125,12 +125,22 @@ addEventListener('keydown', (event) => {
     }, 120);
     const preview = document.querySelector('[data-drag-overlay]')?.firstElementChild;
     if (preview) {
-      const before = preview.getBoundingClientRect();
+      const list = document.querySelector('[data-drag-over]');
+      const position = () => {
+        const box = preview.getBoundingClientRect();
+        const frame = list?.getBoundingClientRect();
+        return {
+          x: box.left - (frame?.left ?? 0) + (list?.scrollLeft ?? scrollX),
+          y: box.top - (frame?.top ?? 0) + (list?.scrollTop ?? scrollY),
+          width: box.width, height: box.height,
+        };
+      };
+      const before = position();
       const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key] ?? [0, 0];
       const checkDirection = () => {
         if (lastArrow !== event || lifted !== carry || carry.landing || !preview.isConnected) return;
-        const after = preview.getBoundingClientRect();
-        const moved = (after.left - before.left) * way[0] + (after.top - before.top) * way[1];
+        const after = position();
+        const moved = (after.x - before.x) * way[0] + (after.y - before.y) * way[1];
         const step = way[0] ? before.width : before.height;
         if (moved < -step / 2) problem('arrows_move_the_way_they_point', `${event.key} moved ${carry.label} ${Math.round(-moved)}px the other way`);
       };
@@ -170,6 +180,12 @@ new MutationObserver(() => {
     probe.settled = false;
     const focused = document.activeElement;
     lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: handles(), focused, label: text(focused), pressed: false, landing: false };
+    if (lifted.by === 'key') {
+      const box = document.querySelector('[data-drag-overlay]')?.firstElementChild?.getBoundingClientRect();
+      if (box && (box.right <= 0 || box.bottom <= 0 || box.left >= innerWidth || box.top >= innerHeight)) {
+        problem('dragging_is_marked', `picked up ${lifted.label} outside the viewport at ${Math.round(box.left)},${Math.round(box.top)}`);
+      }
+    }
   } else if (!active && lifted) {
     const was = lifted;
     lifted = null;

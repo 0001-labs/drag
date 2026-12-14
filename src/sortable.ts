@@ -799,6 +799,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     home.registration.element.setAttribute('data-drag-over', '');
     document.documentElement.setAttribute('data-drag-active', registration.type);
 
+    if (mode === 'SNAP') revealPreview(session, false);
     options.onDragStart?.(startOf(session));
     const lifted = announcement(session);
     if (lifted) announce(messages.lifted(lifted));
@@ -919,8 +920,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const previous = current.destination?.container ?? null;
     current.destination = next;
     applyShifts(current, previous);
-    placePreview(current, true);
-    revealPreview(current);
+    revealPreview(current, true);
     options.onDragUpdate?.(updateOf(current));
     announceMove(current);
   }
@@ -972,26 +972,36 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     current.preview.style.transform = previewTransform(target.x, target.y, current.previewScale);
   }
 
-  function revealPreview(current: Session): void {
+  function revealPreview(current: Session, animate: boolean): void {
     const view = current.overlay.ownerDocument.defaultView;
     if (!view) return;
-    const margin = settings.autoScrollEdge;
+    const shift = (start: number, size: number, space: number) => {
+      const room = space - size;
+      const margin = room < 0 ? room : Math.min(settings.autoScrollEdge, room / 2);
+      return Math.min(0, start - margin) + Math.max(0, start + margin - room);
+    };
     const into = (frame: Box) => {
       const target = targetPosition(current);
       const left = current.liftBox.left + target.x;
       const top = current.liftBox.top + target.y;
       return {
-        x: Math.min(0, left - margin - frame.left) + Math.max(0, left + current.liftBox.width + margin - frame.left - frame.width),
-        y: Math.min(0, top - margin - frame.top) + Math.max(0, top + current.liftBox.height + margin - frame.top - frame.height),
+        x: shift(left - frame.left, current.liftBox.width, frame.width),
+        y: shift(top - frame.top, current.liftBox.height, frame.height),
       };
     };
-    for (const { element } of current.destination?.container.scrollers ?? []) {
+    const container = current.destination?.container ?? current.home;
+    if (container.horizontalScroll) {
+      const element = container.registration.element;
+      const { x } = into(measure(element));
+      if (x) element.scrollBy({ left: x, behavior: 'instant' });
+    }
+    for (const { element } of container.scrollers) {
       const by = into(measure(element));
-      if (by.x || by.y) element.scrollBy(by.x, by.y);
+      if (by.x || by.y) element.scrollBy({ left: by.x, top: by.y, behavior: 'instant' });
     }
     const page = into({ left: 0, top: 0, width: view.innerWidth, height: view.innerHeight });
-    if (page.x || page.y) view.scrollBy(page.x, page.y);
-    placePreview(current, true);
+    if (page.x || page.y) view.scrollBy({ left: page.x, top: page.y, behavior: 'instant' });
+    placePreview(current, animate);
   }
 
   function spanOf(current: Session, snapshot: ContainerSnapshot): { start: number; end: number } {
@@ -1271,14 +1281,15 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
 
     let finalElement: HTMLElement | null = null;
     let finalBox: Box | null = null;
-    const settle = (siblings: HTMLElement[], before: Map<HTMLElement, DOMRect>, resting: Map<HTMLElement, Box>) => {
+    const settle = (siblings: HTMLElement[], before: Map<HTMLElement, DOMRect>, resting: Map<HTMLElement, Box>, scrolled: ReturnType<typeof scrollOffsets>) => {
       const displaced = new Map<HTMLElement, { x: number; y: number }>();
       current.committed = { boxes: new Map(), scrolled: scrollOffsets(siblings) };
       for (const element of siblings) {
         if (!element.isConnected || element === finalElement) continue;
         const old = before.get(element)!, next = element.getBoundingClientRect();
-        reportDrop(element, resting.get(element)!, next);
-        displaced.set(element, { x: old.left - next.left, y: old.top - next.top });
+        const aligned = unscrolled(next, scrolled.get(element)!, current.committed.scrolled.get(element)!);
+        reportDrop(element, resting.get(element)!, aligned);
+        displaced.set(element, { x: old.left - aligned.left, y: old.top - aligned.top });
         current.committed.boxes.set(element, { left: next.left, top: next.top, width: next.width, height: next.height });
       }
       for (const [element, from] of reducedMotion ? [] : displaced) {
@@ -1299,6 +1310,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       const siblings = siblingsOf(current);
       const before = new Map(siblings.map(element => [element, element.getBoundingClientRect()]));
       const resting = restingBoxes(current, siblings);
+      const scrolled = scrollOffsets(siblings);
       for (const [element, saved] of current.shifts) { element.style.transition = 'none'; element.style.translate = saved.translate; }
       current.reserved?.registration.element.style.removeProperty('--drag-reserve');
       try {
@@ -1312,7 +1324,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
           finalElement.style.visibility = 'hidden';
         }
         finalBox = finalElement?.isConnected ? measure(finalElement) : null;
-        settle(siblings, before, resting);
+        settle(siblings, before, resting, scrolled);
         await new Promise<void>(resolve => (current.overlay.ownerDocument.defaultView ?? window).requestAnimationFrame(() => resolve()));
         if (session !== current) return;
         const updated = locate();

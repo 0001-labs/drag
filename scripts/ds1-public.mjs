@@ -16,7 +16,7 @@ function take(file, target = relative(root, file)) {
   if (!file.endsWith('.css')) return
   const text = readFileSync(file, 'utf8')
   for (const [, next] of text.matchAll(/@import\s+["'](\.\/[^"']+\.css)["']/g)) take(join(dirname(file), next))
-  for (const [, next] of text.matchAll(/url\(\s*["']?(\.\/[^"')]+)["']?\s*\)/g)) take(join(dirname(file), next))
+  for (const [, next] of text.matchAll(/url\(\s*["']?(\.\/[^"')]+)["']?\s*\)/g)) take(join(dirname(file), next.split(/[?#]/, 1)[0]))
 }
 
 rmSync(to, { recursive: true, force: true })
