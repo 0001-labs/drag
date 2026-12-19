@@ -14,35 +14,35 @@ coLLLL Component
 pgLLLL Page
 fxLLLL Fixture
 tdLLLL Command
-DR pgfuzS /
-DR moGxpR element
-DR mosEMh elements
-DR modWJh flow
-DR moZoud grid
-DR moMjMt index
-DR moYUBN platform
-DR moyUWn sortable
-DR moezot tiles
-DR mooeVU types
-DR movGyv util
-DR moBUpg play-app
-DR mogLmy play-board
-DR momwnc play-cell
-DR moZvGt play-drag-board
-DR moVsNV play-meter
-DR moohwF play-mount
-DR mofpsi play-react
-DR moBeTM bombadil-build
-DR monTBR bombadil-drag
-DR mozceJ bombadil-run
-DR morADt bombadil-spec
-DR moCApQ scripts-check-id
-DR moviTD scripts-ds1-public
-DR motYMy scripts-release
-DR momRzR scripts-site
-DR fnASkh combine
-DR fnyJcx once
-DR fnZQhX reorder
+DR pgfuzS / documentation home page with Play
+DR moGxpR element element adapter module with draggables, drop targets and monitors for native drag and drop
+DR mosEMh elements web components module with the drag list, drag item and drag handle custom elements
+DR modWJh flow list flow module that measures starts, sizes, margins and gaps so siblings shift once
+DR moZoud grid grid module for moving things square by square on a surface
+DR moMjMt index package entry point that exports the public API
+DR moYUBN platform native drag event helpers for pointer input and data transfer
+DR moyUWn sortable sortable lists module that reorders items within and between lists
+DR moezot tiles tiles module that pushes or swaps tiles in a layout
+DR mooeVU types shared types for drag sources, drop targets, locations and events
+DR movGyv util small helpers to run once, combine cleanups and reorder an array
+DR moBUpg play-app Play app comparing Drag with hello pangea dnd on an Ezo board
+DR mogLmy play-board Play board data with lists, columns and cells
+DR momwnc play-cell Play cell class names and row styles
+DR moZvGt play-drag-board Play board drawn with Drag
+DR moVsNV play-meter Play meter that counts renders and measures drag cost
+DR moohwF play-mount mounts Play into the documentation page
+DR mofpsi play-react React provider and hooks over the sortable engine for Play
+DR moBeTM bombadil-build builds the Bombadil test pages
+DR monTBR bombadil-drag Bombadil actions and properties every drag must keep
+DR mozceJ bombadil-run serves the test pages and runs Bombadil against them
+DR morADt bombadil-spec Bombadil specification exporting the probed properties
+DR moCApQ scripts-check-id checks every module, export, event, page and script has its ID in .id
+DR moviTD scripts-ds1-public copies Design system 1 styles and fonts into Play
+DR motYMy scripts-release release script that versions, packs and tags an npm release
+DR momRzR scripts-site builds the documentation site with Play and the test pages
+DR fnASkh combine combines several cleanup functions into one
+DR fnyJcx once wraps a function so it runs only once
+DR fnZQhX reorder moves an array item from one index to another without mutation
 DR tyhfYW Cleanup
 DR tyDLBN DragData
 DR tyVBce DragEventPayload
@@ -105,27 +105,27 @@ DR ficvZs ElementDragSource.data
 DR tyhbno MonitorArgs
 DR opjDdp MonitorArgs.canMonitor
 DR tyssCC NativeDragData
-DR fnZKwX draggable
-DR fnWKMr dropTargetForElements
-DR fnMfxE monitorForElements
-DR fnwrdf defineDragElements
+DR fnZKwX draggable makes an element draggable with native drag and drop
+DR fnWKMr dropTargetForElements makes an element a drop target for dragged elements
+DR fnMfxE monitorForElements watches every element drag on the page
+DR fnwrdf defineDragElements registers the drag list, drag item and drag handle custom elements
 DR typbjD DragReorderDetail
 DR fiYLhZ DragReorderDetail.sourceValue
 DR fiURxh DragReorderDetail.targetValue
 DR fiUJjp DragReorderDetail.startIndex
 DR fiziMc DragReorderDetail.finishIndex
 DR fiGrYm DragReorderDetail.values
-DR coBbvU drag-list
+DR coBbvU drag-list custom element for an HTML list whose drag items can be reordered
 DR fiAhqo DragListElement.items
 DR fnZuyN DragListElement.moveItem
 DR fnzrjP DragListElement.moveByKeyboard
-DR corhgX drag-item
+DR corhgX drag-item custom element for one item in a drag list
 DR fimRMv DragItemElement.value
 DR fikHfH DragItemElement.label
 DR fiNfdv DragItemElement.list
 DR finSsV DragItemElement.handle
-DR coMzuu drag-handle
-DR fnxCgX createSortable
+DR coMzuu drag-handle custom element for the handle that lifts its drag item by pointer or keyboard
+DR fnxCgX createSortable makes sortable lists that reorder and move items by pointer, touch or keyboard
 DR tyJCRT SortableAxis
 DR tyNvkd SortableLocation
 DR fiiAFs SortableLocation.droppableId
@@ -209,7 +209,7 @@ DR fnvayi SortableController.item
 DR fnTLwV SortableController.isDragging
 DR fngRyc SortableController.cancel
 DR fnzpwP SortableController.destroy
-DR fnqmjq createGrid
+DR fnqmjq createGrid makes a grid where things move, resize or connect in whole squares by pointer or keyboard
 DR tysidM GridPoint
 DR fidZee GridPoint.x
 DR fihrCq GridPoint.y
@@ -262,7 +262,7 @@ DR fnngAC GridController.keyboard
 DR fnXsTn GridController.isDragging
 DR fndcWx GridController.cancel
 DR fnZjXm GridController.destroy
-DR fnFNUs createTiles
+DR fnFNUs createTiles makes rearrangeable tiles that push others aside or swap two
 DR tyXUoT TilesMode
 DR tyAdKa TilesChange
 DR fiXjsM TilesChange.tile
@@ -299,49 +299,49 @@ DR tyucUZ TilesController
 DR fnxyyN TilesController.isCarrying
 DR fnePLc TilesController.cancel
 DR fnSsSN TilesController.destroy
-DR evDCdB 0001-drag-reorder
-DR evuTnx 0001-drag-start
-DR evXNGH 0001-drag-target-change
-DR evdUeB 0001-drag-move
-DR evnFov 0001-drag-drop
-DR evXCsp 0001-drag-enter
-DR evtxjk 0001-drag-leave
-DR coakoV play
-DR fxLgFg fixture-api
-DR fxRhXc fixture-board
-DR fxKNTp fixture-elements
-DR fxJDoz fixture-grid
-DR fxAZxe fixture-index
-DR fxssRk fixture-list
-DR fxizYo fixture-native
-DR fxnqSa fixture-tiles
-DR tdazCs run-build
-DR tdJrEa run-deploy
-DR tdmBXE run-bombadil
-DR tdoTKP run-lint
-DR tduxFt run-typecheck
-DR tdMWpy run-release
-DR tdzDYe run-release:check
-DR tdhiDE run-sync:check
-DR tdeyFK run-check
-DR pgroAq /api/element-adapter/
-DR pgKkCm /api/grid/
-DR pgtDLp /api/sortable/
-DR pgQnvX /api/tiles/
-DR pgMFDX /api/utilities/
-DR pgGAEA /examples/grid/
-DR pgfuqZ /examples/keyboard-reorder/
-DR pgPzKu /examples/live-demo/
-DR pgKYHC /examples/sortable/
-DR pgQDNq /guides/accessibility/
-DR pgMazd /guides/lifecycle/
-DR pgRvwF /guides/styling/
-DR pgcKLr /overview/
-DR pgojRg /start-here/install/
-DR pgDZWh /start-here/manual-setup/
-DR pgTpBQ /start-here/sortable/
-DR pgdsgk /start-here/web-components/
-DR tdyAHs run-id
+DR evDCdB 0001-drag-reorder event a drag list fires after its items are reordered
+DR evuTnx 0001-drag-start event a drag item fires when its drag starts
+DR evXNGH 0001-drag-target-change event a drag item fires when the drop target under it changes
+DR evdUeB 0001-drag-move event a drag item fires while it is dragged
+DR evnFov 0001-drag-drop event a drag item fires when it is dropped
+DR evXCsp 0001-drag-enter event a drag list fires when a dragged item enters it
+DR evtxjk 0001-drag-leave event a drag list fires when a dragged item leaves it
+DR coakoV play Play, the documentation board comparing Drag with hello pangea dnd
+DR fxLgFg fixture-api test page for the element adapter API
+DR fxRhXc fixture-board test page for the Play board
+DR fxKNTp fixture-elements test page for the drag list, drag item and drag handle web components
+DR fxJDoz fixture-grid test page for grid dragging
+DR fxAZxe fixture-index index of the test pages
+DR fxssRk fixture-list test page for sortable lists
+DR fxizYo fixture-native test page for native drag and drop
+DR fxnqSa fixture-tiles test page for tiles
+DR tdazCs run-build builds the npm package
+DR tdJrEa run-deploy builds and deploys the documentation site
+DR tdmBXE run-bombadil runs the Bombadil interaction tests on the test pages
+DR tdoTKP run-lint lints the source with ESLint
+DR tduxFt run-typecheck type checks the source
+DR tdMWpy run-release releases a new npm version
+DR tdzDYe run-release:check type check, lint and ID check before a release
+DR tdhiDE run-sync:check checks the Sync 1 copies
+DR tdeyFK run-check runs every check
+DR pgroAq /api/element-adapter/ element adapter reference for native drag sources, drop targets and monitors
+DR pgKkCm /api/grid/ grid reference for moving, resizing or connecting things in whole squares
+DR pgtDLp /api/sortable/ sortable reference for the controller, registration, results and options of createSortable
+DR pgQnvX /api/tiles/ tiles reference for rearranging tiles by pushing others aside or swapping two
+DR pgMFDX /api/utilities/ utilities reference for cleanups and reordering data
+DR pgGAEA /examples/grid/ grid demo moving a box on squares with a pointer or the keyboard
+DR pgfuqZ /examples/keyboard-reorder/ keyboard reorder demo with accessible controls for list items
+DR pgPzKu /examples/live-demo/ HTML lists demo of the web components
+DR pgKYHC /examples/sortable/ sortable demo of pointer, touch and keyboard reordering
+DR pgQDNq /guides/accessibility/ accessibility guide for keyboard, screen reader announcements and focus
+DR pgMazd /guides/lifecycle/ lifecycle and cleanup guide
+DR pgRvwF /guides/styling/ styling guide for drag state attributes and previews
+DR pgcKLr /overview/ overview of drag and drop for lists, boards and grids
+DR pgojRg /start-here/install/ install guide choosing an entry point
+DR pgDZWh /start-here/manual-setup/ native drag guide registering draggables, drop targets and monitors
+DR pgTpBQ /start-here/sortable/ sortable lists guide with a pointer preview and keyboard controls
+DR pgdsgk /start-here/web-components/ web components guide reordering an HTML list
+DR tdyAHs run-id checks the IDs in .id
 DR movGyv fnASkh
 DR movGyv fnyJcx
 DR movGyv fnZQhX
