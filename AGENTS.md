@@ -8,15 +8,15 @@ Drag is the framework-neutral TypeScript drag library, with documentation at htt
 
 ## System parts
 
-System node: `drag` ([map](https://sy.0001.dev/system?focus=drag)). Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`. Read their guides and dependencies through the studio selection workflow.
+System node: `drag` ([map](https://sy.0001.dev/system?focus=drag)). Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`.
 
-- Edit and publish [Drag documentation](https://dr.0001.dev) in the [Consistency editor](https://consistency.site/?open=43KTNU). Play keeps its runtime and the existing HTTPS address. The former static source is recoverable from Git commit dd29eda.
+- Edit and publish [Drag documentation](https://dr.0001.dev) in the [Consistency editor](https://consistency.site/?open=43KTNU). Play keeps its runtime and the existing HTTPS address.
 - This is a public static library site: no sign-in, accounts, backend, payments or personal data. Support and licensing point to the public repository. Per the explicit documentation design decision, omit site legal links from this static library docs footer. Feature flags do not apply to complete static documentation.
 - Docs describe the source of the latest release. A docs deployment is not a package release or a public-source push.
 
 ## Checks and release
 
-Run `vp run check` and `vp run build`, then `vp run bombadil` for the interaction fixtures.
+Read `.id` first; call Drag's parts by their `DR` ID. Run `vp run check` (`vp run id` names the `system id allocate` or junction line) and `vp run build`, then `vp run bombadil` for the interaction fixtures.
 
 Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
