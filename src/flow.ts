@@ -28,3 +28,8 @@ export function flowHolds(items: readonly FlowItem[], flow: Flow, origin: number
   const starts = flowStarts(items, flow, origin);
   return items.every((item, index) => Math.abs(starts[index] - item.start) <= 1);
 }
+
+export function flowSize(items: readonly FlowItem[], origin: number, starts?: readonly number[]): number {
+  const last = items.at(-1);
+  return last ? (starts?.at(-1) ?? last.start) + last.size + last.marginEnd - origin : 0;
+}

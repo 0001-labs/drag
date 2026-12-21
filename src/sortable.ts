@@ -1,4 +1,4 @@
-import { flowHolds, flowStarts, type Flow, type FlowItem } from './flow';
+import { flowHolds, flowSize, flowStarts, type Flow, type FlowItem } from './flow';
 import type { Cleanup } from './types';
 import { once } from './util';
 
@@ -172,6 +172,8 @@ type Scroller = {
 type Slot = {
   item: ItemRegistration;
   original: number;
+  height: number;
+  outer: number;
   box: Box;
 };
 
@@ -190,7 +192,10 @@ type ContainerSnapshot = {
   scale: number;
   isHome: boolean;
   flow: { items: FlowItem[]; source: FlowItem; flow: Flow; origin: number } | null;
-  holds: Slot | null;
+  holder: { list: ContainerSnapshot; slot: Slot } | null;
+  inset: number;
+  shareWidth: boolean;
+  minHeight: number;
 };
 
 type Pending = {
@@ -237,7 +242,7 @@ type Session = {
   landing?: { element: HTMLElement; visibility: string };
   combine: { container: ContainerSnapshot; slot: Slot } | null;
   lockAxis: 'x' | 'y' | undefined;
-  vacated: number;
+  landingStart: number | null;
 };
 
 export function createSortable(options: SortableOptions = {}): SortableController {
@@ -260,7 +265,6 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   let destroyed = false;
   let reducedMotion = false;
   const settling = new Set<Animation>();
-  const enclosing = new WeakMap<ContainerSnapshot, number[]>();
   const releases = new Set<Cleanup>();
   let liveRegion: HTMLElement | null = null;
   let forgetRelease: (() => void) | null = null;
@@ -662,9 +666,14 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       const gap = parsePixels(vertical ? style.rowGap : style.columnGap) * scale;
       const slots: Slot[] = [];
       const flowItems: FlowItem[] = [];
+      let shareWidth = !vertical && style.display.includes('flex') && !style.flexWrap.startsWith('wrap') && members.length > 0;
       const along = (element: HTMLElement, box: Box): FlowItem => {
         const style = view.getComputedStyle(element);
         const scale = scaleOf(element, box);
+        if (shareWidth && (isHome || element !== registration.element)) {
+          shareWidth = style.flexGrow === '1' && Number.parseFloat(style.flexBasis) === 0
+            && !parsePixels(style.marginLeft) && !parsePixels(style.marginRight);
+        }
         return {
           start: vertical ? box.top : box.left,
           size: vertical ? box.height : box.width,
@@ -679,7 +688,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
           sourceIndex = original;
           return;
         }
-        slots.push({ item: member, original, box: memberBox });
+        slots.push({ item: member, original, box: memberBox, height: memberBox.height, outer: -1 });
       });
       const reversed = flowItems.length > 1
         ? flowItems[1].start < flowItems[0].start
@@ -694,7 +703,11 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         }
         return scroller;
       });
+      const inset = (parsePixels(style.paddingTop) + parsePixels(style.paddingBottom) + parsePixels(style.borderTopWidth) + parsePixels(style.borderBottomWidth)) * scale;
       snapshots.push({
+        inset,
+        shareWidth: shareWidth && flowItems.every(item => Math.abs(item.size - flowItems[0].size) < 1),
+        minHeight: Math.max(0, parsePixels(style.minHeight) * scale - (style.boxSizing === 'border-box' ? inset : 0)),
         registration: candidate,
         box,
         scale,
@@ -710,7 +723,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         reversed,
         isHome,
         flow: candidate.still || reversed ? null : flowOf(style, box, scale, vertical, flowItems, isHome ? flowItems[sourceIndex] : along(registration.element, liftBox)),
-        holds: null,
+        holder: null,
       });
     }
 
@@ -719,11 +732,30 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       removeWindowListeners();
       return;
     }
-    for (const snapshot of snapshots) {
-      if (snapshot.isHome || snapshot.registration.still || snapshot.registration.axis !== home.registration.axis) continue;
-      snapshot.holds = snapshot.slots.find((slot) => slot.item.element.contains(home.registration.element)) ?? null;
+    const holders = new Map<HTMLElement, NonNullable<ContainerSnapshot['holder']>>();
+    for (const list of snapshots) {
+      const positions = new Map(list.slots.map((slot, position) => [slot.item.element, position]));
+      for (const slot of list.slots) {
+        holders.set(slot.item.element, { list, slot });
+        for (let node = slot.item.element.parentElement; node && node !== list.registration.element; node = node.parentElement) {
+          const outer = positions.get(node);
+          if (outer !== undefined) { slot.outer = outer; break; }
+        }
+      }
     }
-    const vacated = home.registration.still ? 0 : home.slots.length ? home.room : Math.max(0, home.room - home.gap);
+    for (const snapshot of snapshots) {
+      for (let node: HTMLElement | null = snapshot.registration.element; node; node = node.parentElement) {
+        const holder = holders.get(node);
+        if (!holder) continue;
+        if (holder.list.registration.still) break;
+        snapshot.holder = holder;
+        if (node === snapshot.registration.element && holder.list.registration.axis === 'horizontal' && snapshot.registration.axis === 'vertical' && snapshot.flow) {
+          const { items, origin } = snapshot.flow;
+          holder.slot.height = Math.max(snapshot.minHeight, flowSize(items, origin)) + snapshot.inset;
+        }
+        break;
+      }
+    }
 
     const overlay = document.createElement('div');
     overlay.setAttribute('data-drag-overlay', '');
@@ -801,12 +833,12 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       dropping: false,
       combine: null,
       lockAxis: home.registration.lockAxis ?? options.lockAxis,
-      vacated,
+      landingStart: null,
     };
 
     element.style.visibility = 'hidden';
     element.setAttribute('data-drag-source', '');
-    home.registration.element.setAttribute('data-drag-over', '');
+    home.registration.element.setAttribute('data-drag-over', home.registration.axis);
     document.documentElement.setAttribute('data-drag-active', registration.type);
 
     if (mode === 'SNAP') revealPreview(session, false);
@@ -1086,25 +1118,42 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
 
   function applyShifts(current: Session, previous: ContainerSnapshot | null): void {
     const destination = current.destination;
-    const touched = new Set<ContainerSnapshot>([current.home]);
-    if (previous) touched.add(previous);
-    if (destination) touched.add(destination.container);
-    const shrink = vacatedBy(current);
-    for (const snapshot of current.containers) if (snapshot.holds) touched.add(snapshot);
+    const touched = new Set<ContainerSnapshot>();
+    for (let list of [current.home, previous, destination?.container]) {
+      while (list) {
+        touched.delete(list);
+        touched.add(list);
+        list = list.holder?.list;
+      }
+    }
 
+    const changes = { vertical: new Map<Slot, number>(), horizontal: new Map<Slot, number>() };
+    let reserve = 0;
+    current.landingStart = null;
     for (const snapshot of touched) {
-      const drawn = flowOrder(current, snapshot);
-      const values = snapshot.slots.map((slot, position) => {
-        if (drawn) return drawn.shifts[position];
-        let value = 0;
-        if (snapshot.isHome && slot.original > current.sourceIndex) value -= snapshot.room;
-        if (snapshot.holds && slot.original > snapshot.holds.original && !snapshot.holds.item.element.contains(slot.item.element)) value -= shrink;
-        if (destination?.container === snapshot && position >= destination.index) value += snapshot.room;
-        return value;
-      });
-      const outer = enclosingSlots(snapshot);
+      const at = destination?.container === snapshot ? destination.index : -1;
+      const axis = snapshot.registration.axis;
+      const { values, source, growth } = project(snapshot, current.sourceIndex, at, changes[axis]);
+      if (at >= 0) {
+        current.landingStart = source;
+        reserve = Math.max(0, growth) / snapshot.scale;
+      }
+      if (snapshot.holder) {
+        const { slot } = snapshot.holder;
+        if (growth) changes[axis].set(slot, (changes[axis].get(slot) ?? 0) + growth);
+        if (axis === 'horizontal' && snapshot.flow) {
+          let before = snapshot.isHome ? current.liftBox.height : snapshot.minHeight;
+          let after = at >= 0 ? current.liftBox.height : snapshot.minHeight;
+          for (const child of snapshot.slots) {
+            before = Math.max(before, child.height);
+            after = Math.max(after, child.height + (changes.vertical.get(child) ?? 0));
+          }
+          const height = Math.max(after, snapshot.minHeight) - Math.max(before, snapshot.minHeight);
+          if (height) changes.vertical.set(slot, (changes.vertical.get(slot) ?? 0) + height);
+        }
+      }
       snapshot.slots.forEach((slot, position) => {
-        const value = values[position] - (outer[position] >= 0 ? values[outer[position]] : 0);
+        const value = values[position] - (slot.outer >= 0 ? values[slot.outer] : 0);
         shift(current, slot.item.element, snapshot.reversed ? -value : value, snapshot);
       });
     }
@@ -1114,54 +1163,57 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       current.reserved?.registration.element.style.removeProperty('--drag-reserve');
       current.reserved?.registration.element.removeAttribute('data-drag-over');
       if (foreign && !foreign.registration.still) {
-        foreign.registration.element.style.setProperty('--drag-reserve', `${foreign.room}px`);
+        foreign.registration.element.style.setProperty('--drag-reserve', `${reserve}px`);
       }
       current.reserved = foreign;
     }
     for (const snapshot of current.containers) {
       const isOver = destination?.container === snapshot;
-      if (isOver) snapshot.registration.element.setAttribute('data-drag-over', '');
+      if (isOver) snapshot.registration.element.setAttribute('data-drag-over', snapshot.registration.axis);
       else snapshot.registration.element.removeAttribute('data-drag-over');
     }
   }
 
-  function flowOrder(current: Session, snapshot: ContainerSnapshot): { shifts: number[]; source: number | null } | null {
+  function project(snapshot: ContainerSnapshot, from: number, at: number, changes: Map<Slot, number>) {
     const model = snapshot.flow;
-    if (!model) return null;
-    const shrink = vacatedBy(current);
-    const order = snapshot.slots.map((slot) => slot === snapshot.holds && shrink ? { ...model.items[slot.original], size: model.items[slot.original].size - shrink } : model.items[slot.original]);
-    const at = current.destination?.container === snapshot ? current.destination.index : -1;
-    if (at >= 0) order.splice(at, 0, model.source);
-    const starts = flowStarts(order, model.flow, model.origin);
-    const shifts = snapshot.slots.map((slot, position) => starts[at >= 0 && position >= at ? position + 1 : position] - model.items[slot.original].start);
-    return { shifts, source: at >= 0 ? starts[at] : null };
-  }
-
-  function enclosingSlots(snapshot: ContainerSnapshot): number[] {
-    let found = enclosing.get(snapshot);
-    if (!found) {
-      const elements = snapshot.slots.map((slot) => slot.item.element);
-      found = elements.map((element) => {
-        let best = -1;
-        elements.forEach((other, index) => { if (other !== element && other.contains(element) && (best < 0 || elements[best].contains(other))) best = index; });
-        return best;
+    if (!model) {
+      const space = snapshot.slots.length ? snapshot.room : Math.max(0, snapshot.room - snapshot.gap);
+      let growth = (Number(at >= 0) - Number(snapshot.isHome)) * space;
+      const resized = snapshot.slots.filter(slot => changes.has(slot));
+      const values = snapshot.slots.map((slot, position) => {
+        let value = snapshot.isHome && slot.original > from ? -snapshot.room : 0;
+        if (at >= 0 && position >= at) value += snapshot.room;
+        for (const holder of resized) {
+          if (holder.original < slot.original && !holder.item.element.contains(slot.item.element)) value += changes.get(holder)!;
+        }
+        growth += changes.get(slot) ?? 0;
+        return value;
       });
-      enclosing.set(snapshot, found);
+      return { values, source: null, growth };
     }
-    return found;
+    const order = snapshot.slots.map(slot => {
+      const item = model.items[slot.original], change = changes.get(slot);
+      return change ? { ...item, size: item.size + change } : item;
+    });
+    if (at >= 0) order.splice(at, 0, model.source);
+    if (snapshot.shareWidth && order.length && order.length !== model.items.length) {
+      const size = Math.max(0, (flowSize(model.items, model.origin) - (order.length - 1) * snapshot.gap) / order.length);
+      order.forEach((item, index) => { order[index] = { ...item, size, marginStart: 0, marginEnd: 0 }; });
+    }
+    const starts = flowStarts(order, model.flow, model.origin);
+    const values = snapshot.slots.map((slot, position) => starts[at >= 0 && position >= at ? position + 1 : position] - model.items[slot.original].start);
+    const minimum = snapshot.registration.axis === 'vertical' ? snapshot.minHeight : 0;
+    const growth = Math.max(minimum, flowSize(order, model.origin, starts)) - Math.max(minimum, flowSize(model.items, model.origin));
+    return { values, source: at >= 0 ? starts[at] : null, growth };
   }
 
-  function vacatedBy(current: Session): number {
-    return current.destination?.container === current.home ? 0 : current.vacated;
-  }
-
-  function carriedAlong(current: Session, snapshot: ContainerSnapshot): number {
-    let carried = 0;
-    for (let node = snapshot.registration.element.parentElement; node; node = node.parentElement) {
+  function carriedBy(current: Session, snapshot: ContainerSnapshot) {
+    const carried = { vertical: 0, horizontal: 0 };
+    for (let node: HTMLElement | null = snapshot.registration.element; node; node = node.parentElement) {
       const shifted = current.shifts.get(node);
-      if (shifted && shifted.axis === snapshot.registration.axis) carried += shifted.value * shifted.scale;
+      if (shifted) carried[shifted.axis] += shifted.value * shifted.scale;
     }
-    return snapshot.reversed ? -carried : carried;
+    return carried;
   }
 
   function shift(current: Session, element: HTMLElement, screen: number, snapshot: ContainerSnapshot): void {
@@ -1432,7 +1484,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const still = snapshot.registration.still;
     const over = still ? stillSlot(snapshot, destination.index) : undefined;
 
-    const flowed = still ? null : flowOrder(current, snapshot)?.source ?? null;
+    const flowed = still ? null : current.landingStart;
 
     if (snapshot.isHome && destination.index === current.sourceIndex) {
       start = leading(snapshot, current.liftBox);
@@ -1460,9 +1512,10 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         : current.liftBox.top
       : (vertical ? snapshot.box.left : snapshot.box.top) + crossInHome;
 
-    const flowNow = start + carriedAlong(current, snapshot) - alongOffset(snapshot, offset);
+    const carried = carriedBy(current, snapshot);
+    const flowNow = start + (snapshot.reversed ? -1 : 1) * carried[snapshot.registration.axis] - alongOffset(snapshot, offset);
     const startNow = snapshot.reversed ? -flowNow - (vertical ? current.liftBox.height : current.liftBox.width) : flowNow;
-    const crossNow = cross - (vertical ? offset.x : offset.y);
+    const crossNow = cross + (vertical ? carried.horizontal - offset.x : carried.vertical - offset.y);
     return {
       x: (vertical ? crossNow : startNow) - current.liftBox.left,
       y: (vertical ? startNow : crossNow) - current.liftBox.top,
