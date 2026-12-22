@@ -8,7 +8,7 @@ Drag is the framework-neutral TypeScript drag library, with documentation at htt
 
 ## System parts
 
-System node: `drag` ([map](https://sy.0001.dev/system?focus=drag)). Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`.
+System node: `drag`. Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`.
 
 - Edit prose in the [Consistency editor](https://consistency.site/?open=43KTNU). The front page and `/examples/` are served from this repository: `vp run preview` builds them from `docs/` and `examples/` at http://localhost:5190 and `vp run deploy` publishes them.
 - This is a public static library site: no sign-in, accounts, backend, payments or personal data. Support and licensing point to the public repository. Per the explicit documentation design decision, omit site legal links from this static library docs footer. Feature flags do not apply to complete static documentation.
