@@ -1,7 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture } from '../src/grid';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
-import { clamp } from './kit/hand';
+import { all, one, tell } from './kit/dom';
+import { clamp, named } from './kit/hand';
 
 type Spot = { x: number; y: number; w: number; h: number };
 
@@ -46,7 +46,9 @@ export function start(stage: HTMLElement): Cleanup {
       },
       onMove: (drag) => {
         put(piece, to(drag));
-        piece.toggleAttribute('data-leaving', !drag.inside && drag.input !== 'keyboard');
+        const isLeaving = !drag.inside && drag.input !== 'keyboard';
+        if (piece.hasAttribute('data-leaving') !== isLeaving) tell(stage, isLeaving ? 'remove' : 'square');
+        piece.toggleAttribute('data-leaving', isLeaving);
         piece.toggleAttribute('data-clash', !isFree(to(drag), piece));
       },
       onDrop: (drag) => {
@@ -77,7 +79,7 @@ export function start(stage: HTMLElement): Cleanup {
     unit,
     press: ({ target }) => {
       const piece = target?.closest<HTMLElement>('.piece');
-      return piece ? carry(piece, spotOf(piece)) : null;
+      return piece ? named(stage, 'square', carry(piece, spotOf(piece))) : null;
     },
   });
 
@@ -90,7 +92,7 @@ export function start(stage: HTMLElement): Cleanup {
     if (event.key === 'Delete' || event.key === 'Backspace') piece.remove();
     if (event.key !== 'Enter') return;
     event.preventDefault();
-    grid.keyboard({ surface: room, from: spotOf(piece), gesture: carry(piece, spotOf(piece)) });
+    grid.keyboard({ surface: room, from: spotOf(piece), gesture: named(stage, 'square', carry(piece, spotOf(piece))) });
   });
 
   const make = (kind: Kind): HTMLElement => {
@@ -101,7 +103,7 @@ export function start(stage: HTMLElement): Cleanup {
   for (const button of all(stage, '[data-new]')) {
     const kind = button.dataset.new as Kind;
     const [w, h] = kinds[kind];
-    grid.source({ element: button, surface: room, press: ({ square }) => carry(make(kind), { x: square.x - Math.floor(w / 2), y: square.y - Math.floor(h / 2), w, h }, true) });
+    grid.source({ element: button, surface: room, press: ({ square }) => named(stage, 'copy', carry(make(kind), { x: square.x - Math.floor(w / 2), y: square.y - Math.floor(h / 2), w, h }, true)) });
     button.addEventListener('click', () => {
       for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) {
         if (!isFree({ x, y, w, h })) continue;

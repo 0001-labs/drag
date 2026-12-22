@@ -1,6 +1,6 @@
 import { defineDragElements, type DragListElement } from '../src/elements';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
+import { all, one, tell } from './kit/dom';
 
 const choices = ['A window seat', 'No stairs', 'Close to a bus', 'Quiet at night'];
 
@@ -32,8 +32,9 @@ export function start(stage: HTMLElement): Cleanup {
 
   const listen = new MutationObserver(() => { heard.textContent = one(list, '[data-0001-drag-live-region]').textContent; });
   listen.observe(one(list, '[data-0001-drag-live-region]'), { childList: true, characterData: true, subtree: true });
-  list.addEventListener('0001-drag-reorder', show);
+  const moved = () => { show(); tell(stage, 'keys'); tell(stage, null); };
+  list.addEventListener('0001-drag-reorder', moved);
 
   show();
-  return () => { listen.disconnect(); list.removeEventListener('0001-drag-reorder', show); };
+  return () => { listen.disconnect(); list.removeEventListener('0001-drag-reorder', moved); };
 }

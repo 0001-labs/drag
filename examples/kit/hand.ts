@@ -1,10 +1,13 @@
-import { createGrid, type GridDrag, type GridOptions, type GridPress } from '../../src/grid';
+import { createGrid, type GridDrag, type GridGesture, type GridOptions, type GridPress } from '../../src/grid';
 import type { Cleanup } from '../../src/types';
+import type { BehaviourKey } from '../behaviours';
+import { tell } from './dom';
 
 export type Keys = { shift: boolean; alt: boolean };
 
 export type Grip = {
   element: HTMLElement;
+  does?: BehaviourKey | (() => BehaviourKey);
   press?: (press: GridPress) => boolean;
   start?: (drag: GridDrag) => void;
   move: (x: number, y: number, keys: Keys, drag: GridDrag) => void;
@@ -14,6 +17,7 @@ export type Grip = {
 
 export type Value = {
   handle: HTMLElement;
+  does: BehaviourKey;
   label: string;
   axis: 'x' | 'y';
   get: () => number;
@@ -39,6 +43,13 @@ export const scale = (): number => Number(getComputedStyle(document.documentElem
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max));
 
+export const named = (stage: HTMLElement, does: BehaviourKey, gesture: GridGesture): GridGesture => ({
+  ...gesture,
+  onStart: (drag) => { tell(stage, does); gesture.onStart?.(drag); },
+  onDrop: (drag) => { gesture.onDrop?.(drag); tell(stage, null); },
+  onCancel: (drag) => { gesture.onCancel?.(drag); tell(stage, null); },
+});
+
 export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand {
   const grid = createGrid({ dragDistance: 3, touchHold: 0, autoScrollEdge: 0, ...options });
   const keys: Keys = { shift: false, alt: false };
@@ -57,7 +68,7 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
   for (const type of ['keydown', 'keyup', 'pointerdown', 'pointermove'] as const) window.addEventListener(type, read, { capture: true, signal });
   grid.surface({ element: stage, unit: scale });
 
-  function grip({ element, press, start, move, end, tap }: Grip): Cleanup {
+  function grip({ element, does, press, start, move, end, tap }: Grip): Cleanup {
     element.setAttribute('data-grab', '');
     return grid.source({
       element,
@@ -69,6 +80,7 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
         const finish = (kept: boolean, drag: GridDrag) => {
           again = null;
           element.removeAttribute('data-active');
+          tell(stage, null);
           end(kept, drag);
         };
         let lifted = false;
@@ -77,6 +89,7 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
             lifted = true;
             element.setAttribute('data-active', '');
             start?.(drag);
+            if (does) tell(stage, typeof does === 'function' ? does() : does);
           },
           onMove: (drag) => {
             again = () => go(drag);
@@ -113,10 +126,11 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
     handle.setAttribute('aria-orientation', (args.role === 'separator') === (axis === 'x') ? 'vertical' : 'horizontal');
     handle.setAttribute('aria-valuemin', String(min));
     say();
-    let from = get(), raw = from, last = 0;
+    let from = get(), raw = from, last = 0, wanted: number | null = null;
     const release = grip({
       element: handle,
-      start: () => { raw = from = get(); last = 0; },
+      does: args.does,
+      start: () => { raw = from = get(); last = 0; wanted = null; },
       move: (x, y, { shift }) => {
         const at = axis === 'x' ? x : y;
         raw += (at - last) * gain / (shift ? fine : 1);
@@ -132,10 +146,19 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
       const next = ({ ArrowRight: get() + by, ArrowUp: get() + by, ArrowLeft: get() - by, ArrowDown: get() - by, Home: min, End: max() } as Record<string, number | undefined>)[event.key];
       if (next === undefined) return;
       event.preventDefault();
+      wanted = null;
+      tell(stage, args.does);
       settle(snap(next));
+      tell(stage, null);
     };
-    const onReset = () => { if (args.reset !== undefined) settle(args.reset); };
-    const fit = () => { if (get() > max()) settle(max()); else say(); };
+    const onReset = () => { wanted = null; if (args.reset !== undefined) settle(args.reset); };
+    const fit = () => {
+      const room = max();
+      if (get() > room) { wanted ??= get(); settle(room); }
+      else if (wanted !== null && get() < Math.min(wanted, room)) settle(Math.min(wanted, room));
+      else say();
+      if (wanted !== null && room >= wanted) wanted = null;
+    };
     fits.add(fit);
     handle.addEventListener('keydown', onKey);
     handle.addEventListener('dblclick', onReset);

@@ -37,8 +37,8 @@ export function start(stage: HTMLElement): Cleanup {
     one(figure, 'output').textContent = `${Math.round(size.w)} × ${Math.round(size.h)}`;
   };
 
-  hand.value({ handle: one(figure, '[data-side="right"]'), label: 'Picture width', axis: 'x', step: 20, leap: 100, min: least, max: widest, reset: 360, get: () => size.w, show: (w) => show(w, size.h) });
-  hand.value({ handle: one(figure, '[data-side="bottom"]'), label: 'Picture height', axis: 'y', step: 20, leap: 100, min: least, max: 600, reset: 260, get: () => size.h, show: (h) => show(size.w, h) });
+  hand.value({ does: 'edge', handle: one(figure, '[data-side="right"]'), label: 'Picture width', axis: 'x', step: 20, leap: 100, min: least, max: widest, reset: 360, get: () => size.w, show: (w) => show(w, size.h) });
+  hand.value({ does: 'edge', handle: one(figure, '[data-side="bottom"]'), label: 'Picture height', axis: 'y', step: 20, leap: 100, min: least, max: 600, reset: 260, get: () => size.h, show: (h) => show(size.w, h) });
 
   let from = { ...size };
   const keepShape = (grown: number) => {
@@ -48,6 +48,7 @@ export function start(stage: HTMLElement): Cleanup {
   };
   hand.grip({
     element: corner,
+    does: 'shape',
     start: () => { from = { ...size }; },
     move: (x, y, { shift }) => {
       if (shift) show(from.w + x, from.h + y);

@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { members, one, place } from './kit/dom';
+import { members, one, place, tell } from './kit/dom';
 import { picture, type Scene } from './kit/pictures';
 
 const frames: readonly (readonly [Scene, string, number])[] = [
@@ -27,7 +27,9 @@ export function start(stage: HTMLElement): Cleanup {
 
   const sortable = createSortable({
     lockAxis: 'x',
+    onDragStart: () => tell(stage, 'rail'),
     onDragEnd: ({ draggableId, destination, reason }) => {
+      tell(stage, null);
       if (reason !== 'DROP' || !destination) return;
       place(frames.get(draggableId)!, strip, destination.index);
       time();

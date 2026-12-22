@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, members, one, place } from './kit/dom';
+import { all, members, one, place, tell } from './kit/dom';
 
 type Chapter = readonly [string, (readonly Chapter[])?];
 const book: readonly Chapter[] = [
@@ -25,7 +25,10 @@ export function start(stage: HTMLElement): Cleanup {
   });
 
   const sortable = createSortable({
+    onDragStart: ({ draggableId }) => tell(stage, members(inside(chapters.get(draggableId)!)).length ? 'along' : 'room'),
+    onDragUpdate: ({ combine }) => tell(stage, combine ? 'nest' : 'room'),
     onDragEnd: ({ draggableId, destination, combine, reason }) => {
+      tell(stage, null);
       if (reason !== 'DROP') return;
       const item = chapters.get(draggableId)!;
       if (combine) inside(chapters.get(combine.draggableId)!).append(item);

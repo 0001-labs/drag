@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { directoryHealth, hardcodedCodes, readDirectory, recordHealth, writeDirectory } from '@0001-labs/id-1';
+import { behaviours } from '../examples/behaviours.ts';
 
 const NS = 'DR';
 const root = resolve('..');
@@ -15,7 +16,7 @@ const pattern = new Map(directory.taxonomies.map((entry) => [entry.name, entry.p
 const wanted = [];
 const want = (key, taxonomy, parent) => wanted.push({ key, pattern: pattern.get(taxonomy), parent });
 
-const sources = [...files('src', /\.ts$/), ...files('play', /\.tsx?$/), ...files('bombadil', /\.mjs$/), ...files('scripts', /\.mjs$/), ...files('examples/kit', /\.ts$/), 'examples/index.ts'];
+const sources = [...files('src', /\.ts$/), ...files('play', /\.tsx?$/), ...files('bombadil', /\.mjs$/), ...files('scripts', /\.mjs$/), ...files('examples/kit', /\.ts$/), 'examples/index.ts', 'examples/behaviours.ts'];
 const moduleKey = (path) => path.startsWith('src/') ? basename(path, '.ts') : path.replace(/\.[^.]+$/, '').replaceAll('/', '-');
 for (const path of sources) want(moduleKey(path), 'Module');
 
@@ -59,11 +60,12 @@ for (const path of files('src', /\.ts$/)) for (const match of read(path).matchAl
 
 want('play', 'Component');
 for (const path of files('examples', /\.css$/)) want(`example-${basename(path, '.css')}`, 'Example');
+for (const { key } of behaviours) want(`behaviour-${key}`, 'Behaviour');
 for (const path of files('bombadil/pages', /\.html$/)) want(`fixture-${basename(path, '.html')}`, 'Fixture');
 for (const name of Object.keys(manifest.scripts)) want(`run-${name}`, 'Command');
 const sitemap = 'docs-dist/sitemap-1.xml';
 const pages = existsSync(join(root, sitemap)) ? [...read(sitemap).matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((match) => match[1]) : [];
-for (const path of pages) if (!/^\/examples\/./.test(path)) want(path, 'Page');
+for (const path of pages) if (!/^\/(?:examples\/.|be\w{4}\/)/.test(path)) want(path, 'Page');
 
 const claims = new Map(directory.allocations.filter((entry) => entry.namespace === NS).map((entry) => [entry.key, entry.code]));
 const problems = [...directoryHealth(directory), ...(directory.unread ?? []).map((line) => `Unread line in .id: ${line}`)];

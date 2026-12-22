@@ -1,7 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture } from '../src/grid';
 import type { Cleanup } from '../src/types';
 import { all, one, slide } from './kit/dom';
-import { clamp } from './kit/hand';
+import { clamp, named } from './kit/hand';
 import { picture, type Scene } from './kit/pictures';
 
 type Spot = { x: number; y: number; w: number; h: number };
@@ -11,7 +11,7 @@ const hung: readonly (readonly [Scene | 'note' | 'colour', string, number, numbe
   ['dunes', 'Dunes', 0, 0, 5, 4], ['note', 'Note', 5, 0, 3, 2], ['tower', 'Tower', 8, 0, 3, 5], ['harbour', 'Harbour', 11, 0, 5, 3],
   ['citrus', 'Citrus', 5, 2, 3, 3], ['stairs', 'Stairs', 0, 4, 3, 3], ['colour', 'Colour', 3, 4, 2, 2], ['pool', 'Pool', 11, 3, 4, 3], ['field', 'Field', 5, 5, 4, 2],
 ];
-const inside = { note: '<p>Hang the loud ones low.</p>', colour: '<p>#ff4438</p>' };
+const inside = { note: '<p>Hang the loud ones low.</p>', colour: '<p>#99ff73</p>' };
 
 export const markup = `
 <div class="wall" style="--columns:${columns};--rows:${rows}">
@@ -86,7 +86,7 @@ export function start(stage: HTMLElement): Cleanup {
       const piece = target?.closest<HTMLElement>('.piece');
       if (!piece) return null;
       put(landing, spots.get(piece)!);
-      return carry(piece);
+      return named(stage, 'push', carry(piece));
     },
   });
   for (const piece of pieces) piece.addEventListener('keydown', (event) => {
@@ -94,7 +94,7 @@ export function start(stage: HTMLElement): Cleanup {
     event.preventDefault();
     event.stopPropagation();
     put(landing, spots.get(piece)!);
-    grid.keyboard({ surface: wall, from: spots.get(piece)!, gesture: carry(piece) });
+    grid.keyboard({ surface: wall, from: spots.get(piece)!, gesture: named(stage, 'push', carry(piece)) });
   });
 
   return grid.destroy;

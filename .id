@@ -14,6 +14,7 @@ coLLLL Component
 pgLLLL Page
 fxLLLL Fixture
 exLLLL Example
+beLLLL Behaviour
 tdLLLL Command
 DR pgfuzS / documentation home page with Play
 DR moGxpR element element adapter module with draggables, drop targets and monitors for native drag and drop
@@ -363,7 +364,7 @@ DR exeusz example-live-demo html list example, three tags and no setup
 DR exjksd example-marquee contact sheet example, draw around the good ones, then carry them off
 DR exLABu example-mixer knobs and faders example, the same hand, turned into values
 DR exJWEU example-outline table of contents example, a chapter carries its sections. Drop on one to go inside
-DR exLrNf example-page-blocks page builder example, sections, columns and blocks. Drop beside one to make a column
+DR exLrNf example-editor page editor example, order, columns, spacing, sizes and selection on one page
 DR exsnAW example-page-spacing page spacing example, pull the space between headline, picture and text
 DR exrmVp example-panes split panes example, folders, messages and a log that share one window
 DR exLJPM example-poster poster example, move, size and turn, with guides that hold on
@@ -380,6 +381,39 @@ DR fxNUZx fixture-examples test page that runs any one documentation example
 DR tdpQWT run-site builds the documentation site with its examples
 DR tdkvrr run-preview builds the documentation site and serves it on this Mac
 DR pgdqJV /examples/ gallery of every working example, grouped by what a hand does
+DR moguzy examples-kit-marquee example helper that selects whatever a drawn box touches
+DR moMefL examples-behaviours list of the drag behaviours with their names and rules
+DR bewBSK behaviour-room make room, the others move out of the way once, straight to where the drop will leave them
+DR bemVtW behaviour-beside beside, dropped at the side of a block, the two share the row as columns
+DR beJvBb behaviour-column column, columns share the row; One that loses its last block closes
+DR beZFgL behaviour-along carry along, whatever is inside travels with it
+DR beBzCZ behaviour-together together, selected things travel as one and land side by side in their own order
+DR behiFZ behaviour-folder folder, dropped on another, the two become a folder; The folder goes when its last one leaves
+DR beEYha behaviour-nest nest, dropped on the middle of a row, it goes inside
+DR beATWf behaviour-copy copy, a shelf hands out new ones and stays as it is
+DR beAhCe behaviour-rail rail, moves along one direction only
+DR beAKsJ behaviour-marquee marquee, everything the box touches is selected; Shift adds to it
+DR bebMjG behaviour-spacer spacer, a gap is a handle; It lands on whole twenties and can close
+DR beUyvW behaviour-linked linked gaps, one pull changes every gap of the same kind
+DR beHtpv behaviour-edge edge, an edge changes one side and leaves the other alone
+DR beDhNA behaviour-shape keep the shape, a corner keeps the proportions as it grows
+DR beqLkK behaviour-crop crop, the frame moves over the picture and never leaves it
+DR beGgqG behaviour-divide divide, two sides share the room, each down to its least width
+DR benojg behaviour-square whole squares, moves and sizes land on whole squares, whatever a square stands for
+DR bexbJW behaviour-draw draw, pull on an empty place and a new one appears there
+DR beMKbD behaviour-remove take out, let go outside and it is gone
+DR beamXW behaviour-fit fit in, lands in the nearest free room, right against its neighbour
+DR bedwMo behaviour-push push, the others make way, and nothing overlaps
+DR beKrXs behaviour-swap swap, two trade places and the rest stay put
+DR beBYVJ behaviour-guide guides, holds on to edges and centres nearby; Alt lets go
+DR beGgtv behaviour-turn turn, turns about its middle; Shift turns in steps of 15
+DR bePfrA behaviour-connect connect, a line follows the pointer and joins the two it links
+DR bewYPq behaviour-trim trim, an end moves in time and stops at its neighbour
+DR beMxHX behaviour-value value, distance becomes a number between its limits
+DR beQPxk behaviour-swipe swipe, past the mark it goes; Let go before that and it slides back
+DR berPMr behaviour-stop stops, settles at the nearest stop, or where a flick sends it
+DR betEkB behaviour-line insertion line, a line shows where it will go
+DR betHBm behaviour-keys keys, what a hand can do, the keyboard can do, and a screen reader says where it went
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx

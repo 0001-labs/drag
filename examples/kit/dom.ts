@@ -1,8 +1,12 @@
+import type { BehaviourKey } from '../behaviours';
+
 export function one<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
   const found = root.querySelector<T>(selector);
   if (!found) throw new Error(`The example has no ${selector}`);
   return found;
 }
+
+export const tell = (stage: HTMLElement, behaviour: BehaviourKey | null): void => { stage.dispatchEvent(new CustomEvent('behaviour', { detail: behaviour })); };
 
 export const all = <T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T[] => [...root.querySelectorAll<T>(selector)];
 

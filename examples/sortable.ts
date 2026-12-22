@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, members, one, place } from './kit/dom';
+import { all, members, one, place, tell } from './kit/dom';
 
 const songs = {
   set: [['Night bus', 214], ['Paper moon', 187], ['Salt', 251], ['Slow elevator', 322], ['Red kite', 198], ['Hold the door', 245]],
@@ -33,7 +33,9 @@ export function start(stage: HTMLElement): Cleanup {
   };
 
   const sortable = createSortable({
+    onDragStart: () => tell(stage, 'room'),
     onDragEnd: ({ draggableId, destination, reason }) => {
+      tell(stage, null);
       if (reason !== 'DROP' || !destination) return;
       place(rows.get(draggableId)!, lists.get(destination.droppableId)!, destination.index);
       retime();

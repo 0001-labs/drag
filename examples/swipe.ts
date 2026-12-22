@@ -46,6 +46,7 @@ export function start(stage: HTMLElement): Cleanup {
     const front = one(row, 'p');
     rowsHand.grip({
       element: row,
+      does: 'swipe',
       start: () => { pace = { at: 0, time: performance.now(), speed: 0 }; },
       move: (x) => {
         measure(x);
@@ -89,6 +90,7 @@ export function start(stage: HTMLElement): Cleanup {
   let from = 0;
   hand.grip({
     element: handle,
+    does: 'stop',
     start: () => { from = read(); pace = { at: 0, time: performance.now(), speed: 0 }; },
     move: (_, y) => {
       measure(y);

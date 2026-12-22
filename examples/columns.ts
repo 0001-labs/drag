@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, one, place } from './kit/dom';
+import { all, one, place, tell } from './kit/dom';
 import { createHand } from './kit/hand';
 
 const table = [
@@ -23,7 +23,9 @@ export function start(stage: HTMLElement): Cleanup {
 
   const sortable = createSortable({
     lockAxis: 'x',
+    onDragStart: () => tell(stage, 'along'),
     onDragEnd: ({ draggableId, destination, reason }) => {
+      tell(stage, null);
       if (reason === 'DROP' && destination) place(columns.get(draggableId)!, list, destination.index);
     },
   });
@@ -33,6 +35,7 @@ export function start(stage: HTMLElement): Cleanup {
     sortable.item({ element, id, label: id, handle: one(element, 'h4') });
     const first = Number(element.style.getPropertyValue('--w'));
     hand.value({
+      does: 'edge',
       handle: one(element, '.edge'), label: `Width of ${id}`, role: 'separator', axis: 'x', step: 20, leap: 100, min: 60, max: 320, reset: first,
       get: () => Number(element.style.getPropertyValue('--w')),
       show: (width) => element.style.setProperty('--w', String(width)),

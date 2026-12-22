@@ -4,7 +4,7 @@ import Gallery from '../components/Gallery';
 import Play from '../components/Play';
 import Shell from '../components/Shell';
 
-const shown = ['page-spacing', 'sortable', 'image-resize', 'board', 'poster', 'mixer', 'week', 'timeline'];
+const shown = ['editor', 'page-spacing', 'sortable', 'image-resize', 'board', 'poster', 'mixer', 'week', 'timeline'];
 
 export default function Home() {
   const picked = shown.map((slug) => examples.find((example) => example.slug === slug)!);

@@ -1,11 +1,11 @@
 import { createTiles } from '../src/tiles';
 import type { Cleanup } from '../src/types';
-import { all, members, one, slide } from './kit/dom';
+import { all, members, one, slide, tell } from './kit/dom';
 
 const tiles = [
-  ['Clock', '<b>07:42</b><span>Tuesday</span>', 'wide ink'], ['Kitchen', '<b>21°</b><span>Kitchen</span>', 'orange'], ['Bus', '<b>4 min</b><span>Bus 12</span>', 'white'],
-  ['Rain', '<b>None</b><span>Rain today</span>', 'blue'], ['Coffee', '<b>On</b><span>Coffee</span>', 'white'], ['Song', '<b>Slow elevator</b><span>Playing upstairs</span>', 'wide pink'],
-  ['Door', '<b>Shut</b><span>Front door</span>', 'white'], ['Post', '<b>2</b><span>Parcels</span>', 'yellow'], ['Lamps', '<b>3 of 9</b><span>Lamps</span>', 'wide white'],
+  ['Clock', '<b>07:42</b><span>Tuesday</span>', 'wide lavender'], ['Kitchen', '<b>21°</b><span>Kitchen</span>', 'green'], ['Bus', '<b>4 min</b><span>Bus 12</span>', ''],
+  ['Rain', '<b>None</b><span>Rain today</span>', ''], ['Coffee', '<b>On</b><span>Coffee</span>', ''], ['Song', '<b>Slow elevator</b><span>Playing upstairs</span>', 'wide'],
+  ['Door', '<b>Shut</b><span>Front door</span>', ''], ['Post', '<b>2</b><span>Parcels</span>', ''], ['Lamps', '<b>3 of 9</b><span>Lamps</span>', 'wide'],
 ] as const;
 
 export const markup = `
@@ -27,10 +27,14 @@ export function start(stage: HTMLElement): Cleanup {
     surface,
     tiles: () => members(surface),
     arrange,
-    mode: ({ shiftKey }) => shiftKey !== isSwapping ? 'swap' : 'push',
+    mode: ({ shiftKey }) => {
+      const mode = shiftKey !== isSwapping ? 'swap' : 'push';
+      tell(stage, mode);
+      return mode;
+    },
     onStart: (tile) => tile.setAttribute('data-held', ''),
-    onDrop: ({ tile }) => tile.removeAttribute('data-held'),
-    onCancel: (tile) => tile.removeAttribute('data-held'),
+    onDrop: ({ tile }) => { tile.removeAttribute('data-held'); tell(stage, null); },
+    onCancel: (tile) => { tile.removeAttribute('data-held'); tell(stage, null); },
   });
 
   const onKey = (event: KeyboardEvent) => {

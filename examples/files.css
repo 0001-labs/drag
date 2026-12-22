@@ -1,26 +1,26 @@
 .ex-files {
-  --paper: #781704;
-  --ink: #1e1e1e;
   padding: var(--u);
 
-  & .table { display: grid; grid-template-columns: minmax(0, 1fr) calc(9 * var(--u)); gap: var(--u); align-items: start; width: min(100%, 44 * var(--u)); margin-inline: auto; }
-  & .letter { position: relative; min-height: calc(23 * var(--u)); padding: calc(1.5 * var(--u)) var(--u); background: #f9f6ef; font: 500 calc(19 * var(--px)) / calc(1.3 * var(--u)) var(--ds-typeface-canon); }
-  & .letter > * + :not(.line) { margin-block-start: calc(14 * var(--px)); }
-  & .line { position: absolute; inset-inline: var(--u); height: calc(3 * var(--px)); background: #ff4438; pointer-events: none; }
-  & figure :is(img, svg) { display: block; width: 100%; height: calc(8 * var(--u)); object-fit: cover; }
-  & figcaption { display: flex; justify-content: space-between; padding-block: calc(4 * var(--px)); font: 400 calc(13 * var(--px)) / var(--u) var(--ds-typeface-regular); }
-  & small { color: #797979; font-size: inherit; }
-  & figure.sheet { padding-inline: calc(12 * var(--px)); border: 1px solid #c9c1ae; background: #ffffff; }
-  & .shelf { display: grid; gap: calc(8 * var(--px)); color: #ffffff; }
-  & .shelf button { display: flex; align-items: center; gap: calc(10 * var(--px)); padding: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: #a03b27; cursor: grab; }
-  & .shelf button :is(svg, i) { flex: none; width: calc(48 * var(--px)); height: calc(36 * var(--px)); pointer-events: none; }
-  & .shelf button i { background: linear-gradient(#c9c1ae, #c9c1ae) 50% 30% / 60% 2px no-repeat, linear-gradient(#c9c1ae, #c9c1ae) 50% 50% / 60% 2px no-repeat, linear-gradient(#c9c1ae, #c9c1ae) 50% 70% / 60% 2px no-repeat #ffffff; }
-  & .shelf small { display: block; color: #f4ab9f; }
-  & .shelf label { position: relative; padding: calc(6 * var(--px)); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  & .table { display: grid; grid-template-columns: minmax(0, 1fr) calc(10 * var(--u)); gap: var(--u); align-items: start; width: 100%; }
+  & .letter { position: relative; min-height: calc(23 * var(--u)); padding: calc(1.5 * var(--u)) clamp(var(--u), 8cqi, calc(5 * var(--u))); border: 1px solid var(--line); border-radius: calc(4 * var(--px)); font-size: calc(16 * var(--px)); line-height: calc(1.2 * var(--u)); text-wrap: pretty; }
+  & .letter > * + :not(.line) { margin-block-start: calc(12 * var(--px)); }
+  & .line { position: absolute; inset-inline: clamp(var(--u), 8cqi, calc(5 * var(--u))); height: calc(2 * var(--px)); background: var(--mark); pointer-events: none; }
+  & figure { overflow: hidden; border-radius: calc(4 * var(--px)); background: var(--fill); }
+  & figure :is(img, svg) { display: block; width: 100%; height: calc(9 * var(--u)); object-fit: cover; }
+  & figcaption { display: flex; justify-content: space-between; padding: calc(5 * var(--px)) calc(8 * var(--px)); font-size: calc(14 * var(--px)); line-height: var(--u); }
+  & small { color: var(--muted); font-size: inherit; }
+  & .shelf { display: grid; gap: calc(4 * var(--px)); }
+  & .shelf button { display: flex; align-items: center; gap: calc(8 * var(--px)); padding: calc(5 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill); cursor: grab; }
+  & .shelf button:hover { background: var(--fill-strong); }
+  & .shelf button :is(svg, i) { flex: none; width: calc(40 * var(--px)); height: calc(40 * var(--px)); border-radius: calc(2 * var(--px)); pointer-events: none; }
+  & .shelf button i { background: linear-gradient(var(--line), var(--line)) 50% 36% / 56% 1px no-repeat, linear-gradient(var(--line), var(--line)) 50% 50% / 56% 1px no-repeat, linear-gradient(var(--line), var(--line)) 50% 64% / 56% 1px no-repeat var(--paper); }
+  & .shelf small { display: block; }
+  & .shelf label { position: relative; padding: calc(5 * var(--px)); color: var(--muted); cursor: pointer; }
+  & .shelf label:hover { color: inherit; }
   & .shelf input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-  & .shelf label:focus-within { outline: calc(2 * var(--px)) solid #ffffff; }
+  & .shelf label:focus-within { outline: calc(2 * var(--px)) solid var(--mark); }
 
-  @container (max-width: 480px) {
+  @container (max-width: 560px) {
     & .table { grid-template-columns: minmax(0, 1fr); }
     & .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }

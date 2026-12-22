@@ -37,6 +37,7 @@ export function start(stage: HTMLElement): Cleanup {
       handle.toggleAttribute('data-folded', value === 0);
     };
     hand.value({
+      does: 'divide',
       handle, label: labels[name], role: 'separator', axis: name === 'log' ? 'y' : 'x', gain: name === 'log' ? -1 : 1,
       step: 20, leap: 100, min: folds ? 0 : least, reset: first[name],
       max: () => name === 'log' ? 200 : Math.floor((frame.clientWidth / scale() - get(name === 'mails' ? 'folders' : 'mails') - 160) / 20) * 20,

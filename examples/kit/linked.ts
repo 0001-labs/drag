@@ -10,7 +10,7 @@ export function linkGaps(hand: Hand, root: HTMLElement, links: Record<string, Li
     const handles = all(root, `[data-gap="${name}"]`);
     for (const handle of handles) {
       hand.value({
-        handle, label, axis, max, gain, step: 20, leap: 40, reset: first,
+        does: 'linked', handle, label, axis, max, gain, step: 20, leap: 40, reset: first,
         get: () => Number(root.style.getPropertyValue(property)),
         show: (value, done) => {
           root.style.setProperty(property, String(value));

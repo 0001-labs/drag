@@ -1,7 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture, type GridPoint } from '../src/grid';
 import type { Cleanup } from '../src/types';
 import { all, one } from './kit/dom';
-import { clamp, scale } from './kit/hand';
+import { clamp, named, scale } from './kit/hand';
 
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -111,15 +111,15 @@ export function start(stage: HTMLElement): Cleanup {
     press: ({ target }) => {
       const node = target?.closest<HTMLElement>('.box');
       if (!node) return null;
-      return target!.closest('.dot') ? join(node) : target!.closest('.corner') ? size(node) : move(node);
+      return target!.closest('.dot') ? named(stage, 'connect', join(node)) : named(stage, 'square', target!.closest('.corner') ? size(node) : move(node));
     },
   });
   for (const node of nodes.values()) node.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || grid.isDragging()) return;
     event.preventDefault();
     const { x, y, w } = boxOf(node);
-    if (event.target === node) grid.keyboard({ surface: sheet, from: { x, y }, gesture: move(node) });
-    else grid.keyboard({ surface: sheet, from: { x: x + w, y }, gesture: join(node) });
+    if (event.target === node) grid.keyboard({ surface: sheet, from: { x, y }, gesture: named(stage, 'square', move(node)) });
+    else grid.keyboard({ surface: sheet, from: { x: x + w, y }, gesture: named(stage, 'connect', join(node)) });
   });
 
   draw();

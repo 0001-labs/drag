@@ -1,6 +1,6 @@
 import type { Cleanup } from '../../src/types';
 
-const modules = import.meta.glob<{ start: (stage: HTMLElement) => Cleanup }>(['../../examples/*.ts', '!../../examples/index.ts']);
+const modules = import.meta.glob<{ start: (stage: HTMLElement) => Cleanup }>(['../../examples/*.ts', '!../../examples/{index,behaviours}.ts']);
 
 const nearby = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
@@ -14,3 +14,21 @@ const nearby = new IntersectionObserver((entries) => {
 }, { rootMargin: '600px' });
 
 for (const stage of document.querySelectorAll('[data-example]')) nearby.observe(stage);
+
+for (const rules of document.querySelectorAll<HTMLElement>('[data-rules]')) {
+  const said = rules.querySelector('output')!;
+  let quiet = 0;
+  const show = (key: string | null) => {
+    for (const row of rules.querySelectorAll<HTMLElement>('[data-behaviour]')) {
+      const isOn = row.dataset.behaviour === key;
+      row.toggleAttribute('data-on', isOn);
+      if (isOn) said.textContent = row.dataset.rule!;
+    }
+    if (!key) said.textContent = '';
+  };
+  document.querySelector(`[data-example="${rules.dataset.rules}"]`)?.addEventListener('behaviour', ({ detail }: CustomEventInit<string | null>) => {
+    clearTimeout(quiet);
+    if (detail) show(detail);
+    else quiet = setTimeout(show, 1600, null);
+  });
+}

@@ -1,11 +1,9 @@
 .ex-slides {
-  --paper: #fec20d;
-  --ink: #1e1e1e;
-  --face: "Inter Arrows", "Olivetti Dot", var(--ds-typeface-mono);
+  color-scheme: dark;
 
-  & .strip { display: flex; gap: calc(var(--u) / 2); padding: calc(2 * var(--u)) var(--u); overflow-x: auto; scrollbar-width: none; }
-  & li { flex: none; width: calc(12 * var(--u)); padding: calc(8 * var(--px)); background: #ffffff; }
-  & figure { height: calc(8 * var(--u)); }
-  & p { display: flex; gap: calc(var(--u) / 2); min-height: calc(3 * var(--u)); padding-block-start: calc(8 * var(--px)); letter-spacing: 0; }
-  & b { flex: none; color: #de0331; font-weight: inherit; }
+  & .strip { display: flex; gap: calc(var(--u) / 2); padding: calc(1.5 * var(--u)) var(--u); overflow-x: auto; scrollbar-width: none; }
+  & li { flex: none; width: calc(12 * var(--u)); border-radius: calc(4 * var(--px)); background: var(--paper); }
+  & figure { height: calc(7 * var(--u)); overflow: hidden; border-radius: calc(4 * var(--px)); }
+  & p { display: flex; gap: calc(var(--u) / 2); min-height: calc(2 * var(--u)); padding-block-start: calc(6 * var(--px)); }
+  & b { flex: none; color: #ccccff; font: 400 calc(12 * var(--px)) / var(--u) var(--ds-typeface-mono); }
 }

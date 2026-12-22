@@ -1,15 +1,13 @@
 .ex-crop {
-  --paper: #2c2a33;
-  --ink: #e8e8e8;
   color-scheme: dark;
   padding: calc(2 * var(--u));
 
   & .bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--u) calc(3 * var(--u)); align-items: center; max-width: calc(60 * var(--u)); margin-inline: auto; width: 100%; }
   & .photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-  & .frame { position: absolute; box-shadow: 0 0 0 calc(200 * var(--u)) rgb(10 10 10 / 72%); outline: calc(1 * var(--px)) solid #ffffff; outline-offset: 0; cursor: move; background: linear-gradient(to right, transparent 33.2%, rgb(255 255 255 / 45%) 33.2% 33.5%, transparent 33.5% 66.5%, rgb(255 255 255 / 45%) 66.5% 66.8%, transparent 66.8%), linear-gradient(transparent 33.2%, rgb(255 255 255 / 45%) 33.2% 33.5%, transparent 33.5% 66.5%, rgb(255 255 255 / 45%) 66.5% 66.8%, transparent 66.8%); }
+  & .frame { position: absolute; box-shadow: 0 0 0 calc(200 * var(--u)) rgb(23 23 23 / 76%); outline: calc(1 * var(--px)) solid #ffffff; outline-offset: 0; cursor: move; background: linear-gradient(to right, transparent 33.2%, rgb(255 255 255 / 45%) 33.2% 33.5%, transparent 33.5% 66.5%, rgb(255 255 255 / 45%) 66.5% 66.8%, transparent 66.8%), linear-gradient(transparent 33.2%, rgb(255 255 255 / 45%) 33.2% 33.5%, transparent 33.5% 66.5%, rgb(255 255 255 / 45%) 66.5% 66.8%, transparent 66.8%); }
   & .frame i { position: absolute; width: calc(24 * var(--px)); height: calc(24 * var(--px)); translate: -50% -50%; }
   & .frame i::after { content: ''; position: absolute; inset: calc(8 * var(--px)); background: #ffffff; }
-  & .frame i:is(:focus-visible, [data-active])::after { background: #fec20d; inset: calc(6 * var(--px)); }
+  & .frame i:is(:focus-visible, [data-active])::after { background: #ccccff; inset: calc(6 * var(--px)); }
   & .frame i:focus-visible { outline: 0; }
   & [data-side*="n"] { top: 0; } & [data-side*="s"] { top: 100%; } & :is([data-side="e"], [data-side="w"]) { top: 50%; }
   & [data-side*="w"] { left: 0; } & [data-side*="e"] { left: 100%; } & :is([data-side="n"], [data-side="s"]) { left: 50%; }
@@ -17,12 +15,12 @@
   & :is([data-side="nw"], [data-side="se"]) { cursor: nwse-resize; } & :is([data-side="ne"], [data-side="sw"]) { cursor: nesw-resize; }
   & .frame[data-kept] :is([data-side="n"], [data-side="s"], [data-side="e"], [data-side="w"]) { display: none; }
   & .print { display: grid; place-items: center; aspect-ratio: 1; }
-  & .window { position: relative; overflow: hidden; box-sizing: content-box; width: min(86cqi, calc(86% * min(1, var(--shape, 1)))); aspect-ratio: var(--shape, 1); border: solid #f9f6ef; border-width: calc(16 * var(--px)) calc(16 * var(--px)) calc(44 * var(--px)); background: #f9f6ef; }
+  & .window { position: relative; overflow: hidden; box-sizing: content-box; width: min(86cqi, calc(86% * min(1, var(--shape, 1)))); aspect-ratio: var(--shape, 1); border: calc(12 * var(--px)) solid #ffffff; background: #ffffff; }
   & .window .picture { position: absolute; max-width: none; }
   & .bar { grid-column: 1 / -1; display: flex; gap: calc(4 * var(--px)); align-items: center; }
-  & .bar button { padding: calc(2 * var(--px)) clamp(calc(7 * var(--px)), 2cqi, calc(12 * var(--px))); border-radius: calc(12 * var(--px)); color: #9c9c9c; }
-  & .bar button[aria-pressed="true"] { background: #fec20d; color: #171717; }
-  & output { margin-inline-start: auto; white-space: nowrap; font-family: var(--ds-typeface-mono); color: #9c9c9c; font-variant-numeric: tabular-nums; }
+  & .bar button { padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); }
+  & .bar button[aria-pressed="true"] { background: #ccccff; color: #181456; }
+  & output { margin-inline-start: auto; white-space: nowrap; font-family: var(--ds-typeface-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 
   @container (max-width: 700px) {
     & .bench { grid-template-columns: minmax(0, 1fr); }

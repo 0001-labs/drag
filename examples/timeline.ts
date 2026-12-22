@@ -63,6 +63,7 @@ export function start(stage: HTMLElement): Cleanup {
     let from = read(item), home = item.parentElement!;
     hand.grip({
       element: item,
+      does: 'fit',
       start: () => { from = read(item); home = item.parentElement!; },
       move: (x, y) => {
         const wanted = Math.round((y * scale()) / home.offsetHeight) + tracks.indexOf(home);
@@ -101,7 +102,7 @@ export function start(stage: HTMLElement): Cleanup {
         } else put(item, { start: begun.start, length: clamp(begun.length + by, 1, begun.length + least) });
       };
       const ready = () => { begun = read(item); least = limit(); };
-      hand.grip({ element: end, start: ready, move: (x) => trim(seconds(x)), end: (kept) => { if (!kept) put(item, begun); } });
+      hand.grip({ element: end, does: 'trim', start: ready, move: (x) => trim(seconds(x)), end: (kept) => { if (!kept) put(item, begun); } });
       end.tabIndex = 0;
       end.setAttribute('role', 'button');
       end.setAttribute('aria-label', `${isHead ? 'Start' : 'End'} of ${item.dataset.id}`);
@@ -116,10 +117,11 @@ export function start(stage: HTMLElement): Cleanup {
   }
 
   const seek = (at: number) => { playhead.style.setProperty('--at', String(clamp(at, 0, total - frame))); show(); };
-  hand.value({ handle: playhead, label: 'Playhead', axis: 'x', step: frame, leap: frame * 10, max: total - frame, gain: seconds(1), text: (at) => `${at.toFixed(2)} seconds`, get: now, show: seek });
+  hand.value({ does: 'value', handle: playhead, label: 'Playhead', axis: 'x', step: frame, leap: frame * 10, max: total - frame, gain: seconds(1), text: (at) => `${at.toFixed(2)} seconds`, get: now, show: seek });
   let pressed = 0;
   hand.grip({
     element: one(stage, '.ruler'),
+    does: 'value',
     press: ({ event }) => { pressed = ((event.clientX - time.getBoundingClientRect().left) * total) / time.clientWidth; seek(pressed); return true; },
     move: (x) => seek(pressed + seconds(x)),
     end: () => {},

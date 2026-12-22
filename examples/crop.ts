@@ -62,6 +62,7 @@ export function start(stage: HTMLElement): Cleanup {
   const bind = (element: HTMLElement, move: (x: number, y: number) => Rect) => {
     hand.grip({
       element,
+      does: 'crop',
       start: () => { from = rect; },
       move: (x, y) => show(move(...share(x, y))),
       end: (kept) => { if (!kept) show(from); },

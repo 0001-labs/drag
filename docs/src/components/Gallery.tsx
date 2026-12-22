@@ -2,6 +2,7 @@
 import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
 import type { Example } from '../../../examples/index';
 import { exampleId } from '../ids';
+import Rules from './Rules';
 import Stage from './Stage';
 
 export default function Gallery(ctx: Ctx<{ examples: readonly Example[] }>) {
@@ -10,6 +11,7 @@ export default function Gallery(ctx: Ctx<{ examples: readonly Example[] }>) {
       <Stage example={example} />
       <h3><a href={`/examples/${example.slug}/`}>{example.title}</a></h3>
       <p>{example.line}</p>
+      <Rules example={example} />
     </article>)}
   </div>;
 }

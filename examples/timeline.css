@@ -1,6 +1,4 @@
 .ex-timeline {
-  --paper: #222222;
-  --ink: #e8e8e8;
   --face: var(--ds-typeface-mono);
   color-scheme: dark;
   padding: var(--u);
@@ -10,22 +8,22 @@
   & .screen > div { position: absolute; inset: 0; }
   & output { position: absolute; inset: auto auto calc(8 * var(--px)) calc(8 * var(--px)); padding-inline: calc(6 * var(--px)); background: #000000; color: #ffffff; font-variant-numeric: tabular-nums; }
   & .time { position: relative; }
-  & .ruler { display: flex; height: calc(1.5 * var(--u)); color: #9c9c9c; font-size: calc(12 * var(--px)); cursor: ew-resize; background: repeating-linear-gradient(90deg, #5a5a5a 0 1px, transparent 1px calc(100% / 30)) 0 100% / 100% calc(6 * var(--px)) no-repeat; }
-  & .ruler span { flex: 1; min-width: 0; padding-inline-start: calc(4 * var(--px)); border-inline-start: 1px solid #5a5a5a; line-height: var(--u); pointer-events: none; }
-  & .track { position: relative; height: calc(2.5 * var(--u)); border-block-end: calc(2 * var(--px)) solid var(--paper); background: #2d2d2d; }
-  & .clip { position: absolute; inset-block: 0; left: calc(var(--start) / 60 * 100%); width: calc(var(--length) / 60 * 100%); overflow: hidden; border-radius: calc(3 * var(--px)); background: #ff7a2f; color: #1e1e1e; cursor: grab; }
-  & [data-track="0"] .clip { background: #69d8fb; }
-  & .clip[data-kind="sound"] { background: #99ff73; }
+  & .ruler { display: flex; height: calc(1.5 * var(--u)); color: var(--muted); font-size: calc(12 * var(--px)); cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 30)) 0 100% / 100% calc(6 * var(--px)) no-repeat; }
+  & .ruler span { flex: 1; min-width: 0; padding-inline-start: calc(4 * var(--px)); border-inline-start: 1px solid var(--line); line-height: var(--u); pointer-events: none; }
+  & .track { position: relative; height: calc(2.5 * var(--u)); border-block-end: calc(2 * var(--px)) solid var(--paper); background: var(--fill); }
+  & .clip { position: absolute; inset-block: 0; left: calc(var(--start) / 60 * 100%); width: calc(var(--length) / 60 * 100%); overflow: hidden; border-radius: calc(4 * var(--px)); background: #9b8cff; color: #181456; cursor: grab; }
+  & [data-track="0"] .clip { background: #ccccff; }
+  & .clip[data-kind="sound"] { background: #3d4d38; color: #99ff73; }
   & .clip[data-active] { z-index: 1; cursor: grabbing; opacity: 0.88; }
   & .clip > span { position: absolute; inset: calc(2 * var(--px)) calc(10 * var(--px)) auto; overflow: hidden; font-size: calc(12 * var(--px)); white-space: nowrap; }
-  & .clip > svg { position: absolute; inset: 40% 0 0; width: 100%; height: 60%; color: #388c00; }
+  & .clip > svg { position: absolute; inset: 40% 0 0; width: 100%; height: 60%; color: #99ff73; }
   & .clip > i { position: absolute; inset-block: 0; width: calc(10 * var(--px)); cursor: ew-resize; }
-  & .clip > i::after { content: ''; position: absolute; inset: 30% calc(4 * var(--px)); background: #1e1e1e; opacity: 0.5; }
+  & .clip > i::after { content: ''; position: absolute; inset: 30% calc(4 * var(--px)); background: currentColor; opacity: 0.4; }
   & .clip > i[data-end="head"] { left: 0; } & .clip > i[data-end="tail"] { right: 0; }
   & .clip:focus-visible { outline: calc(2 * var(--px)) solid #ffffff; outline-offset: calc(-2 * var(--px)); }
   & .clip > i:is(:focus-visible, [data-active]) { background: #ffffff; outline: 0; }
   & .playhead { position: absolute; z-index: 2; inset: 0 auto 0 calc(var(--at) / 60 * 100%); width: calc(14 * var(--px)); margin-inline-start: calc(-7 * var(--px)); cursor: ew-resize; outline: 0; pointer-events: none; }
-  & .playhead::before { content: ''; position: absolute; inset: 0 calc(6.25 * var(--px)); background: #ff4438; }
-  & .playhead::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(18 * var(--px)); background: #ff4438; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); pointer-events: auto; }
-  & .playhead:focus-visible::after { background: #ffffff; }
+  & .playhead::before { content: ''; position: absolute; inset: 0 calc(6.25 * var(--px)); background: #ffffff; }
+  & .playhead::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(18 * var(--px)); background: #ffffff; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); pointer-events: auto; }
+  & .playhead:is(:focus-visible, [data-active]) :is(&::before, &::after) { background: #99ff73; }
 }

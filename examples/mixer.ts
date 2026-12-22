@@ -30,6 +30,7 @@ export function start(stage: HTMLElement): Cleanup {
   };
 
   const bind = (handle: HTMLElement, options: { min?: number; max: number; gain: number }) => hand.value({
+    does: 'value',
     handle, label: handle.dataset.name!, axis: 'y', step: 1, leap: 10, fine: 5, ...options,
     reset: options.min ? 96 : 50,
     get: () => Number(handle.style.getPropertyValue('--v')),

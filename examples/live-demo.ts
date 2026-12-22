@@ -1,6 +1,6 @@
 import { defineDragElements } from '../src/elements';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
+import { all, one, tell } from './kit/dom';
 
 const lines = [['Rye bread', 32], ['Six eggs', 24], ['Butter', 28], ['Two lemons', 9], ['Matches', 5]] as const;
 
@@ -18,7 +18,11 @@ export function start(stage: HTMLElement): Cleanup {
   defineDragElements();
   const list = one(stage, 'drag-list');
   const say = () => { one(stage, 'small').textContent = `First in the bag: ${all(list, 'drag-item')[0].getAttribute('label')!.toLowerCase()}`; };
-  list.addEventListener('0001-drag-reorder', say);
+  const listening = new AbortController();
+  const { signal } = listening;
+  list.addEventListener('0001-drag-reorder', say, { signal });
+  list.addEventListener('0001-drag-start', () => tell(stage, 'line'), { signal });
+  list.addEventListener('dragend', () => tell(stage, null), { signal });
   say();
-  return () => list.removeEventListener('0001-drag-reorder', say);
+  return () => listening.abort();
 }

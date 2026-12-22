@@ -1,17 +1,17 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, members, one, place } from './kit/dom';
+import { all, members, one, place, tell } from './kit/dom';
 
 const columns = [
-  ['Ideas', 'pink', [['Stickers that peel twice', 'Mo'], ['A map of every bench', 'Ana'], ['Podcast, but shorter', 'Li']]],
-  ['Next', 'yellow', [['Write to the printers', 'Ana'], ['Pick three blues', 'Li']]],
-  ['Doing', 'blue', [['Window display for spring, with the paper birds and the small lamps', 'Mo'], ['Fix the till', 'Ana'], ['Photograph the lamps', 'Li']]],
-  ['Done', 'green', [['Order boxes', 'Mo'], ['New keys', 'Ana']]],
+  ['Ideas', [['Stickers that peel twice', 'Mo'], ['A map of every bench', 'Ana'], ['Podcast, but shorter', 'Li']]],
+  ['Next', [['Write to the printers', 'Ana'], ['Pick three blues', 'Li']]],
+  ['Doing', [['Window display for spring, with the paper birds and the small lamps', 'Mo'], ['Fix the till', 'Ana'], ['Photograph the lamps', 'Li']]],
+  ['Done', [['Order boxes', 'Mo'], ['New keys', 'Ana']]],
 ] as const;
 
 export const markup = `
 <div class="board" aria-label="Board">
-  ${columns.map(([name, colour, cards]) => `<section data-id="${name}" data-colour="${colour}"><h4>${name} <span></span></h4><ul data-list="${name}" aria-label="${name}">${cards.map(([title, who]) => `<li data-id="${title}"><p>${title}</p><small>${who}</small></li>`).join('')}</ul></section>`).join('')}
+  ${columns.map(([name, cards]) => `<section data-id="${name}"><h4>${name} <span></span></h4><ul data-list="${name}" aria-label="${name}">${cards.map(([title, who]) => `<li data-id="${title}"><p>${title}</p><small>${who}</small></li>`).join('')}</ul></section>`).join('')}
 </div>`;
 
 export function start(stage: HTMLElement): Cleanup {
@@ -24,7 +24,9 @@ export function start(stage: HTMLElement): Cleanup {
   };
 
   const sortable = createSortable({
+    onDragStart: ({ type }) => tell(stage, type === 'card' ? 'room' : 'along'),
     onDragEnd: ({ draggableId, destination, reason, type }) => {
+      tell(stage, null);
       if (reason !== 'DROP' || !destination) return;
       place(items.get(draggableId)!, type === 'column' ? board : lists.get(destination.droppableId)!, destination.index);
       count();

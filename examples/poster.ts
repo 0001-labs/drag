@@ -1,5 +1,6 @@
 import type { GridDrag } from '../src/grid';
 import type { Cleanup } from '../src/types';
+import type { BehaviourKey } from './behaviours';
 import { all, one } from './kit/dom';
 import { clamp, createHand, scale } from './kit/hand';
 
@@ -74,6 +75,7 @@ export function start(stage: HTMLElement): Cleanup {
     let from = read(item);
     hand.grip({
       element: item,
+      does: 'guide',
       press: () => { choose(item); item.focus({ preventScroll: true }); return true; },
       start: () => { from = read(item); },
       move: (x, y, { alt }) => {
@@ -97,10 +99,11 @@ export function start(stage: HTMLElement): Cleanup {
     const x = base.left + drag.point.x * scale() - (box.left + box.width / 2), y = base.top + drag.point.y * scale() - (box.top + box.height / 2);
     return { far: Math.max(1, Math.hypot(x, y)), angle: (Math.atan2(y, x) * 180) / Math.PI };
   };
-  const bind = (handle: HTMLElement, change: (from: Layer, begun: ReturnType<typeof away>, now: ReturnType<typeof away>, shift: boolean) => Partial<Layer>, nudge: (from: Layer, way: number, shift: boolean) => Partial<Layer>) => {
+  const bind = (handle: HTMLElement, does: BehaviourKey, change: (from: Layer, begun: ReturnType<typeof away>, now: ReturnType<typeof away>, shift: boolean) => Partial<Layer>, nudge: (from: Layer, way: number, shift: boolean) => Partial<Layer>) => {
     let from: Layer, begun: ReturnType<typeof away>;
     hand.grip({
       element: handle,
+      does,
       start: (drag) => { from = read(chosen!); begun = away({ ...drag, point: drag.origin }, chosen!); },
       move: (_x, _y, { shift }, drag) => put(chosen!, change(from, begun, away(drag, chosen!), shift)),
       end: (kept) => { if (!kept) put(chosen!, from); },
@@ -113,8 +116,8 @@ export function start(stage: HTMLElement): Cleanup {
     });
   };
   const sized = (s: number) => ({ s: clamp(s, 0.3, 2.4) });
-  bind(one(frame, '.size'), (from, begun, now) => sized(from.s * now.far / begun.far), ({ s }, way, shift) => sized(s + way * (shift ? 0.2 : 0.04)));
-  bind(one(frame, '.turn'), (from, begun, now, shift) => {
+  bind(one(frame, '.size'), 'shape', (from, begun, now) => sized(from.s * now.far / begun.far), ({ s }, way, shift) => sized(s + way * (shift ? 0.2 : 0.04)));
+  bind(one(frame, '.turn'), 'turn', (from, begun, now, shift) => {
     const r = from.r + now.angle - begun.angle;
     return { r: shift ? Math.round(r / 15) * 15 : Math.round(r) };
   }, ({ r }, way, shift) => ({ r: r + way * (shift ? 15 : 1) }));

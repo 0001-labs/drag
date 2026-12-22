@@ -1,17 +1,11 @@
 /** @jsxImportSource @0001-labs/docs-kit */
 import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
 import code, { sources } from 'virtual:example-code';
-import { examples, groups, helpers, type Engine, type Example } from '../../../../examples/index';
+import { examples, groups, helpers, type Example } from '../../../../examples/index';
 import Shell from '../../components/Shell';
+import Rules from '../../components/Rules';
 import Stage from '../../components/Stage';
-
-const parts: Record<Engine, readonly [string, string]> = {
-  sortable: ['createSortable', '/api/sortable/'],
-  grid: ['createGrid', '/api/grid/'],
-  tiles: ['createTiles', '/api/tiles/'],
-  element: ['draggable and dropTargetForElements', '/api/element-adapter/'],
-  elements: ['drag-list, drag-item and drag-handle', '/start-here/web-components/'],
-};
+import { parts } from '../../parts';
 
 export const getStaticPaths = () => examples.map((example, index) => ({
   params: { slug: example.slug },
@@ -31,6 +25,7 @@ export default function ExamplePage(ctx: Ctx<{ example: Example; previous?: Exam
         <p>{example.line}</p>
       </div>
       <Stage example={example} />
+      <Rules example={example} />
       <div class="site-notes">
         <section aria-labelledby="how">
           <h2 id="how">How it moves</h2>

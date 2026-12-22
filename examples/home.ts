@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, members, one, place } from './kit/dom';
+import { all, members, one, place, tell } from './kit/dom';
 
 const row = ([name, count]: readonly [string, number]) => `<li data-id="${name}"><p><span>${name}</span><small>${count}</small></p></li>`;
 const folder = (name: string, rows: string) => `<li class="folder" data-id="${name}"><p><span>${name}</span><small></small></p><ul>${rows}</ul></li>`;
@@ -48,7 +48,10 @@ export function start(stage: HTMLElement): Cleanup {
     onPreview: (preview) => {
       if (along.length) one(preview, 'small').textContent = `${along.length + 1} lists`;
     },
+    onDragStart: () => tell(stage, along.length ? 'together' : 'room'),
+    onDragUpdate: ({ combine }) => tell(stage, combine ? 'folder' : along.length ? 'together' : 'room'),
     onDragEnd: ({ draggableId, destination, combine, reason }) => {
+      tell(stage, null);
       const item = items.get(draggableId)!;
       if (reason === 'CANCEL' || (!destination && !combine)) {
         for (const [list, rows] of before) list.append(...rows);

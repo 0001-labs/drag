@@ -1,28 +1,25 @@
 .ex-swipe {
-  --paper: #dcf2f9;
-  --ink: #1e1e1e;
   padding: calc(1.5 * var(--u)) var(--u);
 
   & .phones { display: flex; justify-content: center; gap: calc(1.5 * var(--u)); }
-  & .phone { position: relative; flex: 0 1 calc(14 * var(--u)); min-width: 0; height: calc(22 * var(--u)); overflow: hidden; border-radius: calc(28 * var(--px)); background: #ffffff; outline: calc(6 * var(--px)) solid #1e1e1e; }
-  & h3 { font: 500 calc(24 * var(--px)) / calc(1.5 * var(--u)) var(--ds-typeface-medium); letter-spacing: -0.04em; }
+  & .phone { position: relative; flex: 0 1 calc(14 * var(--u)); min-width: 0; height: calc(22 * var(--u)); overflow: hidden; border-radius: calc(28 * var(--px)); background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+  & h3 { font: 400 calc(22 * var(--px)) / calc(1.5 * var(--u)) var(--ds-typeface-medium); letter-spacing: -0.04em; }
   & .phone > h3 { padding: calc(1.5 * var(--u)) calc(16 * var(--px)) calc(10 * var(--px)); }
   & li { position: relative; overflow: hidden; cursor: grab; }
   & li[data-grab] { touch-action: pan-y; }
   & li:focus-visible { outline-offset: calc(-3 * var(--px)); }
-  & li > p { position: relative; height: calc(3 * var(--u)); padding: calc(9 * var(--px)) calc(16 * var(--px)); border-block-end: 1px solid #e8e8e8; background: #ffffff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & li > p { position: relative; height: calc(3 * var(--u)); padding: calc(9 * var(--px)) calc(16 * var(--px)); border-block-end: 1px solid var(--line); background: var(--paper); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   & b { display: block; font-family: var(--ds-typeface-medium); font-weight: inherit; }
-  & .under { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding-inline: calc(18 * var(--px)); background: #b9b9b9; color: #1e1e1e; }
+  & .under { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; padding-inline: calc(18 * var(--px)); background: var(--fill-strong); }
   & .under i { font-style: normal; opacity: 0; }
   & [data-way="right"] .under i:first-child, & [data-way="left"] .under i:last-child { opacity: 1; }
-  & [data-way="right"]:is([data-sure], :not([data-active])) .under { background: #99ff73; }
-  & [data-way="left"]:is([data-sure], :not([data-active])) .under { background: #fec20d; }
-  & .again { display: block; margin: var(--u) calc(16 * var(--px)); text-decoration: underline; text-underline-offset: 0.2em; }
-  & .again[hidden] { display: none; }
+  & [data-way="right"]:is([data-sure], :not([data-active])) .under { background: #99ff73; color: #2a2a2a; }
+  & [data-way="left"]:is([data-sure], :not([data-active])) .under { background: #ccccff; color: #181456; }
+  & .again { display: block; margin: var(--u) calc(16 * var(--px)); padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); }
   & .map > .picture { height: 70%; }
-  & .sheet { position: absolute; inset: calc(6 * var(--u)) 0 calc(-3 * var(--u)); translate: 0 calc(var(--y) * var(--px)); padding-inline: calc(16 * var(--px)); border-radius: calc(20 * var(--px)) calc(20 * var(--px)) 0 0; background: #1e1e1e; color: #ffffff; }
+  & .sheet { position: absolute; inset: calc(6 * var(--u)) 0 calc(-3 * var(--u)); translate: 0 calc(var(--y) * var(--px)); padding-inline: calc(16 * var(--px)); border-radius: calc(20 * var(--px)) calc(20 * var(--px)) 0 0; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
   & .sheet p { padding-block-end: calc(8 * var(--px)); }
-  & .handle { display: block; width: 100%; height: calc(1.5 * var(--u)); background: linear-gradient(#797979, #797979) 50% / calc(36 * var(--px)) calc(4 * var(--px)) no-repeat; cursor: ns-resize; }
+  & .handle { display: block; width: 100%; height: calc(1.5 * var(--u)); background: linear-gradient(var(--line), var(--line)) 50% / calc(36 * var(--px)) calc(4 * var(--px)) no-repeat; cursor: ns-resize; }
 
   @container (max-width: 480px) {
     & .phones { flex-direction: column; align-items: center; }

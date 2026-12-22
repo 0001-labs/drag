@@ -1,15 +1,13 @@
 .ex-board {
-  --paper: #594dff;
-  --ink: #181456;
   align-content: start;
-  padding: calc(1.5 * var(--u));
+  padding: var(--u);
+  background: var(--squares), var(--paper);
 
-  & .board { display: flex; align-items: flex-start; gap: calc(var(--u) / 2); min-height: calc(15 * var(--u)); overflow-x: auto; scrollbar-width: none; }
-  & section { flex: 1 0 calc(11 * var(--u)); padding: calc(var(--u) / 2); border-radius: calc(16 * var(--px)); background: var(--tint); }
-  & [data-colour="pink"] { --tint: #f5aad1; } & [data-colour="yellow"] { --tint: #fde70c; } & [data-colour="blue"] { --tint: #69d8fb; } & [data-colour="green"] { --tint: #99ff73; }
-  & h4 { display: flex; justify-content: space-between; padding: calc(4 * var(--px)) calc(6 * var(--px)) calc(8 * var(--px)); font: 500 calc(20 * var(--px)) / calc(24 * var(--px)) var(--ds-typeface-medium); letter-spacing: -0.03em; }
-  & ul { display: flex; flex-direction: column; gap: calc(6 * var(--px)); min-height: calc(3 * var(--u)); }
-  & li { display: flex; align-items: flex-end; gap: calc(var(--u) / 2); padding: calc(10 * var(--px)) calc(12 * var(--px)); border-radius: calc(12 * var(--px)); background: #ffffff; text-wrap: pretty; }
+  & .board { display: flex; align-items: flex-start; gap: var(--u); min-height: calc(16 * var(--u)); overflow-x: auto; scrollbar-width: none; }
+  & section { flex: 1 0 calc(11 * var(--u)); }
+  & h4 { display: flex; justify-content: space-between; height: var(--u); padding-inline: calc(6 * var(--px)); background: var(--go); color: #2a2a2a; }
+  & ul { display: flex; flex-direction: column; min-height: calc(3 * var(--u)); padding-block-start: 1px; }
+  & li { display: flex; gap: calc(var(--u) / 2); margin-block-start: -1px; padding: calc(9 * var(--px)) calc(6 * var(--px)); border: 1px solid var(--line); background: var(--paper); text-wrap: pretty; }
   & li p { flex: 1; }
-  & small { flex: none; min-width: calc(32 * var(--px)); padding-inline: calc(6 * var(--px)); border-radius: calc(10 * var(--px)); background: var(--ink); color: #ffffff; font-size: calc(12 * var(--px)); text-align: center; }
+  & small { flex: none; color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; }
 }

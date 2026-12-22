@@ -1,12 +1,10 @@
 .ex-sortable {
-  --paper: #ff4438;
-  --ink: #1e1e1e;
   padding: calc(1.5 * var(--u)) var(--u);
 
-  & .bill { width: min(100%, 30 * var(--u)); margin-inline: auto; }
-  & .bill > p { display: flex; justify-content: space-between; padding-block-end: var(--u); }
-  & h3 { padding-block: var(--u) calc(var(--u) / 4); }
+  & .bill { width: min(100%, 26 * var(--u)); margin-inline: auto; }
+  & .bill > p { display: flex; justify-content: space-between; padding-block-end: calc(var(--u) / 2); color: var(--muted); }
+  & h3 { padding-block: var(--u) calc(var(--u) / 2); font-family: var(--face-strong); }
   & ol { min-height: calc(2 * var(--u)); }
-  & li { display: flex; align-items: baseline; gap: var(--u); height: calc(2.5 * var(--u)); border-block-start: calc(2 * var(--px)) solid var(--ink); background: var(--paper); font: 400 clamp(calc(32 * var(--px)), 8cqi, calc(46 * var(--px))) / calc(2.4 * var(--u)) var(--ds-typeface-compressed); letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
-  & time { flex: 0 0 calc(3 * var(--u)); font: 400 calc(14 * var(--px)) / var(--u) var(--ds-typeface-regular); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  & li { display: flex; align-items: baseline; gap: calc(var(--u) / 2); height: calc(2 * var(--u)); border-block-start: 1px solid var(--line); background: var(--paper); font-size: calc(17 * var(--px)); line-height: calc(2 * var(--u) - 1px); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
+  & time { flex: 0 0 calc(3 * var(--u)); color: var(--muted); font-size: calc(14 * var(--px)); font-variant-numeric: tabular-nums; }
 }

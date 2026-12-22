@@ -1,6 +1,6 @@
 import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { members, one, place } from './kit/dom';
+import { members, one, place, tell } from './kit/dom';
 
 const tools = ['Bold', 'Italic', 'Larger', 'Marker', 'Underline', 'Capitals', 'Centre', 'Typewriter'];
 const tool = (name: string) => `<button type="button" data-id="${name}">${name}</button>`;
@@ -26,7 +26,9 @@ export function start(stage: HTMLElement): Cleanup {
   };
 
   const sortable = createSortable({
+    onDragStart: () => tell(stage, 'room'),
     onDragEnd: ({ draggableId, destination, reason }) => {
+      tell(stage, null);
       if (reason !== 'DROP' || !destination) return;
       place(buttons.get(draggableId)!, destination.droppableId === 'bar' ? bar : tray, destination.index);
       settle();

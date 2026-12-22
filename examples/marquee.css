@@ -1,29 +1,27 @@
 .ex-marquee {
-  --paper: #0d0d0d;
-  --ink: #ffb347;
-  --face: "Inter Arrows", "Olivetti Dot", var(--ds-typeface-mono);
   color-scheme: dark;
   padding: var(--u);
 
-  & .desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(12 * var(--u)); gap: calc(1.5 * var(--u)); }
-  & .contact { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(8 * var(--px)) calc(10 * var(--px)); align-content: start; min-height: calc(26 * var(--u)); cursor: crosshair; }
+  & .desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(12 * var(--u)); gap: var(--u); }
+  & .contact { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(6 * var(--px)) calc(8 * var(--px)); align-content: start; min-height: calc(24 * var(--u)); cursor: crosshair; }
   & .contact[data-grab] { touch-action: auto; }
   & .shot { position: relative; outline: 0; }
-  & .shot > span { display: block; aspect-ratio: 3 / 2; overflow: hidden; }
+  & .shot > span { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: calc(4 * var(--px)); }
   & .shot .picture { scale: var(--zoom); translate: var(--dx) var(--dy); pointer-events: none; }
-  & .shot small { display: block; font-size: calc(12 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: 0; }
+  & .shot small { display: block; color: var(--muted); font: 400 calc(12 * var(--px)) / calc(18 * var(--px)) var(--ds-typeface-mono); }
   & .shot[aria-checked="true"] { cursor: grab; }
-  & .shot[aria-checked="true"] > span { outline: calc(4 * var(--px)) solid #ff4438; }
-  & .shot:focus-visible > span { outline: calc(3 * var(--px)) solid #ffffff; }
+  & .shot[aria-checked="true"] > span { box-shadow: 0 0 0 calc(2 * var(--px)) #ccccff; }
+  & .shot[aria-checked="true"] > span::after { content: ''; position: absolute; inset: 0; background: rgb(204 204 255 / 45%); }
+  & .shot[aria-checked="true"] small { color: #ccccff; }
+  & .shot:focus-visible > span { outline: calc(2 * var(--px)) solid #ffffff; outline-offset: calc(2 * var(--px)); }
   & .contact[data-carrying] [aria-checked="true"] { opacity: 0.35; }
-  & .tray { display: flex; flex-direction: column; padding: calc(12 * var(--px)); background: #f9f6ef; color: #1e1e1e; font-family: var(--ds-typeface-regular); }
-  & .tray h3 { font: 500 calc(24 * var(--px)) / calc(1.5 * var(--u)) var(--ds-typeface-canon); }
-  & .tray[data-over] { background: #fde70c; }
-  & .picked { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(6 * var(--px)); align-content: start; padding-block: calc(8 * var(--px)); min-height: calc(5 * var(--u)); }
-  & .picked .shot { cursor: pointer; } & .picked small { display: none; } & .picked .shot:focus-visible > span { outline-color: #1e1e1e; }
-  & .lasso { position: absolute; border: calc(1.5 * var(--px)) solid #ff4438; background: rgb(255 68 56 / 18%); pointer-events: none; }
-  & .pile { position: absolute; z-index: 2; inset: calc(-20 * var(--px)) auto auto calc(-28 * var(--px)); width: calc(56 * var(--px)); height: calc(40 * var(--px)); background: #ff4438; color: #ffffff; font: 500 calc(20 * var(--px)) / calc(40 * var(--px)) var(--ds-typeface-medium); text-align: center; box-shadow: calc(4 * var(--px)) calc(4 * var(--px)) 0 #a30000; pointer-events: none; }
-  & :is(.lasso, .pile)[hidden] { display: none; }
+  & .tray { display: flex; flex-direction: column; padding: calc(var(--u) / 2); border-radius: calc(4 * var(--px)); background: var(--fill); }
+  & .tray h3 { font-family: var(--face-strong); }
+  & .tray[data-over] { background: #ccccff; color: #181456; }
+  & .picked { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(4 * var(--px)); align-content: start; padding-block: calc(8 * var(--px)); min-height: calc(5 * var(--u)); }
+  & .picked .shot { cursor: pointer; } & .picked small { display: none; }
+  & .tray p { color: var(--muted); }
+  & .pile { position: absolute; z-index: 2; inset: calc(-10 * var(--px)) auto auto calc(-12 * var(--px)); min-width: calc(24 * var(--px)); padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: #ccccff; color: #181456; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
 
   @container (max-width: 700px) {
     & .desk { grid-template-columns: minmax(0, 1fr); }

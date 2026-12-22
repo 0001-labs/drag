@@ -31,6 +31,7 @@ export function start(stage: HTMLElement): Cleanup {
     const axis = gap.dataset.axis === 'x' ? 'x' : 'y';
     const first = Number(gap.style.getPropertyValue('--v'));
     hand.value({
+      does: 'spacer',
       handle: gap, label: gap.dataset.gap!, axis, step: 20, leap: 40, reset: first,
       max: axis === 'x' ? 240 : 160,
       gain: axis === 'x' ? 2 : 1,
@@ -43,6 +44,7 @@ export function start(stage: HTMLElement): Cleanup {
     const name = edge.dataset.edge === 'top' ? '--top' : '--side';
     const first = Number(page.style.getPropertyValue(name));
     hand.value({
+      does: 'spacer',
       handle: edge, axis: edge.dataset.axis === 'x' ? 'x' : 'y', step: 20, leap: 40, reset: first,
       label: name === '--top' ? 'Space above and below the page' : 'Space at the sides of the page',
       gain: edge.dataset.edge === 'end' ? -1 : 1,

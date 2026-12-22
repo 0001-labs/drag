@@ -1,6 +1,6 @@
 import { draggable, dropTargetForElements } from '../src/element';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
+import { all, one, tell } from './kit/dom';
 import { picture, type Scene } from './kit/pictures';
 
 const shelf: readonly (readonly [string, Scene | 'sheet', string])[] = [['dog.jpg', 'dunes', 'Picture'], ['ferry.jpg', 'harbour', 'Picture'], ['route.pdf', 'sheet', '2 pages'], ['costs.csv', 'sheet', '14 rows']];
@@ -28,6 +28,7 @@ export function start(stage: HTMLElement): Cleanup {
 
   const point = (y: number | null) => {
     line.hidden = y === null;
+    tell(stage, y === null ? null : 'line');
     if (y === null) return;
     const next = partAfter(y), last = parts().at(-1)!;
     line.style.top = `${next ? next.offsetTop - 8 : last.offsetTop + last.offsetHeight + 6}px`;

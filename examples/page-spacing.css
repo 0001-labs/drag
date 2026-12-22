@@ -1,15 +1,12 @@
 .ex-page-spacing {
-  --paper: var(--ds-palette-egg-50);
-  --ink: var(--ds-palette-egg-950);
-  --face: "Inter Arrows", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
-  min-height: calc(30 * var(--u));
+  min-height: calc(28 * var(--u));
 
-  & .page { position: relative; display: flex; align-items: stretch; padding: calc(var(--top) * var(--px)) calc(var(--side) * var(--px)); font-size: calc(16 * var(--px)); line-height: calc(1.3 * var(--u)); }
+  & .page { position: relative; display: flex; align-items: stretch; padding: calc(var(--top) * var(--px)) calc(var(--side) * var(--px)); font-size: calc(16 * var(--px)); line-height: calc(1.25 * var(--u)); }
   & .words { flex: 1 1 0; min-width: 0; }
-  & figure { flex: 1 1 0; min-width: 0; min-height: calc(18 * var(--u)); }
-  & .kicker { color: var(--ds-palette-salmon-700); font-style: italic; }
-  & h3 { font: 500 clamp(calc(34 * var(--px)), 5.4cqi, calc(68 * var(--px))) / 1 var(--ds-typeface-canon); letter-spacing: -0.03em; text-wrap: balance; }
-  & .lead { font-size: calc(21 * var(--px)); line-height: calc(1.5 * var(--u)); text-wrap: pretty; }
+  & figure { flex: 1 1 0; min-width: 0; min-height: calc(18 * var(--u)); overflow: hidden; border-radius: calc(4 * var(--px)); }
+  & .kicker { color: var(--muted); font-size: calc(14 * var(--px)); }
+  & h3 { font: 400 clamp(calc(30 * var(--px)), 5cqi, calc(60 * var(--px))) / 1.04 var(--face-strong); letter-spacing: -0.045em; text-wrap: balance; }
+  & .lead { font-size: calc(20 * var(--px)); line-height: calc(1.4 * var(--u)); letter-spacing: -0.02em; text-wrap: pretty; }
   & .edge { position: absolute; }
   & .edge[data-edge="top"] { inset: 0 0 auto; height: calc(var(--top) * var(--px)); }
   & .edge[data-edge="side"] { inset: 0 auto 0 0; width: calc(var(--side) * var(--px)); }

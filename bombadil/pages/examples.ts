@@ -4,7 +4,7 @@ import '../../docs/src/styles/stage.css';
 type Example = { markup: string; start: (stage: HTMLElement) => () => void };
 
 watch(
-  () => [...document.querySelectorAll<HTMLElement>('.stage [data-id]:not(.folder)')].filter((item) => !item.closest('[data-drag-overlay]')).map((item) => item.dataset.id).sort().join(),
+  () => [...document.querySelectorAll<HTMLElement>('.stage [data-id]:not(.folder, .bundle)')].filter((item) => !item.closest('[data-drag-overlay]') && !/-\d+$/.test(item.dataset.id!)).map((item) => item.dataset.id).sort().join(),
   (element) => element?.closest<HTMLElement>('[data-id]')?.dataset.id ?? '',
 );
 
