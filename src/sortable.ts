@@ -241,6 +241,8 @@ type Session = {
   standIn: { element: HTMLElement; stage: HTMLElement } | null;
   seat: Box | null;
   width: number;
+  used: boolean;
+  unwatch: (() => void) | null;
 };
 
 export function createSortable(options: SortableOptions = {}): SortableController {
@@ -793,6 +795,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       standIn,
       seat: null,
       width: view.innerWidth,
+      used: false,
+      unwatch: null,
     };
 
     element.style.visibility = 'hidden';
@@ -1290,8 +1294,9 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const current = session;
     if (!current || current.dropping) return;
     current.dropping = true;
-    current.width = current.overlay.ownerDocument.defaultView?.innerWidth ?? current.width;
     const view = current.overlay.ownerDocument.defaultView ?? window;
+    current.width = view.innerWidth;
+    if (options.onMovement) watchUse(current, view);
     if (current.scrollFrame !== null) view.cancelAnimationFrame(current.scrollFrame);
     if (current.impactFrame !== null) view.cancelAnimationFrame(current.impactFrame);
 
@@ -1478,7 +1483,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const view = current.overlay.ownerDocument.defaultView ?? window;
     if (siblings.length) {
       view.requestAnimationFrame(() => {
-        if (session && session !== current) return;
+        if (current.used || (session && session !== current)) return;
         const now = scrollOffsets(siblings);
         for (const element of siblings) if (element.isConnected) reportDrop(current, element, resting.get(element)!, unscrolled(measure(element), scrolled.get(element)!, now.get(element)!));
       });
@@ -1486,12 +1491,13 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const committed = options.onMovement ? current.committed : undefined;
     if (committed) {
       view.requestAnimationFrame(() => {
-        if (session && session !== current) return;
+        if (current.used || (session && session !== current)) return;
         const elements = [...committed.boxes.keys()].filter((element) => element.isConnected);
         const now = scrollOffsets(elements);
         for (const element of elements) reportDrop(current, element, committed.boxes.get(element)!, unscrolled(restingBox(element, current.shifts), committed.scrolled.get(element)!, now.get(element)!));
       });
     }
+    if (current.unwatch) view.requestAnimationFrame(current.unwatch);
     if (result.combine && current.combine) announce(messages.combined(current.item.label(), current.combine.slot.item.label()));
     else if (at) announce(result.reason === 'DROP' && result.destination ? messages.dropped(at) : messages.returned(at));
     if (current.mode === 'SNAP') {
@@ -1510,6 +1516,17 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
 
   function restingBoxes(current: Session, elements: HTMLElement[]): Map<HTMLElement, Box> {
     return new Map(elements.map((element) => [element, restingBox(element, current.shifts)]));
+  }
+
+  function watchUse(current: Session, view: Window): void {
+    const inputs = ['pointerdown', 'keydown', 'beforeinput'];
+    const use = () => { current.used = true; };
+    const views = [view];
+    try {
+      for (let outer = view; outer.parent !== outer; outer = outer.parent) if (outer.parent.document) views.push(outer.parent);
+    } catch {}
+    for (const seen of views) for (const input of inputs) seen.addEventListener(input, use, true);
+    current.unwatch = () => { for (const seen of views) for (const input of inputs) seen.removeEventListener(input, use, true); };
   }
 
   function reportDrop(current: Session, element: HTMLElement, resting: Box, next: Box): void {
