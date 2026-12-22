@@ -22,7 +22,7 @@ Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
 **Release immediately.** Before pushing main, run `sha=$(git rev-parse HEAD)` and `git push origin "${sha}:refs/tags/ci/$sha"`. Wait for GitHub’s required `Test` check on that commit to pass, then `git push origin "${sha}:refs/heads/main"` and remove the temporary tag with `git push origin ":refs/tags/ci/$sha"`. Repeat for a release commit. Only `v*` tags publish to npm.
 
-Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Rerun a failed workflow from GitHub Actions. Drag releases go to `latest`.
+Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Drag releases go to `latest`.
 
 ## One settle per drop
 
@@ -30,7 +30,7 @@ A reorder must land directly in its final grid-aligned layout once. Resolve dest
 
 The landing and every sibling are measured where the commit drew them before anything is set sliding: an item dropped while its list is still on its way lands where it rests, a list that slides carries its items with it (an item slides only as far as it stands off from its list), and a sibling's resting place counts the slide of anything it stands in. A prepared drop is checked once more a frame after the drag ends, so a page that moves a sibling during the landing or in its own redraw is reported as a `drop` move too.
 
-Siblings move once per change of place. At lift the engine measures each list's flow (`src/flow.ts`: starts, sizes, margins, gap, collapsing block margins) and checks it draws the list where the page did; where it holds, siblings shift straight to where the dropped order will draw them. Where it does not (wrapping rows, multi-column grids, spacing that depends on position), the uniform room remains. Both groups pass size changes to their parents. Rows follow their tallest column. `onMovement` reports `drag` while carried, `drop` for any move after release: a second movement, a prediction or page bug.
+Siblings move once per change of place. For each new place the engine tries the drop, measures every sibling and puts the page back before anything is painted, so siblings go straight to where the drop will leave them. `tryDrop` lets a page try it with its own drawing code and return `{ element, undo }` (Consistency does); without it, or when it returns null, a hidden copy of the item stands in. Call `retry()` when the page changes what a drop would do. `onMovement` reports `drag` while carried and `drop` for any move after release, unless the page was hidden or resized.
 
 ## A drag always ends
 

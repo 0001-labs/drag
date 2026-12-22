@@ -234,7 +234,7 @@ export function start(stage: HTMLElement): Cleanup {
   });
 
   function drop({ draggableId, type, source, destination, reason }: SortableResult): HTMLElement | null {
-    const isDropped = reason === 'DROP' && (!!beside || (!!destination && destination.droppableId !== 'shelf'));
+    const isDropped = reason === 'DROP' && (!!beside || (!!destination && destination.droppableId !== 'shelf' && (type !== 'block' || !!columnOf(destination.droppableId))));
     if (type === 'layer') {
       const element = sections.get(draggableId.slice(6))!;
       if (isDropped) slide(members(sheet), () => place(element, sheet, destination!.index));
@@ -249,7 +249,7 @@ export function start(stage: HTMLElement): Cleanup {
     const isNew = source.droppableId === 'shelf';
     if (!isDropped) { unbundle(); return isNew ? one(shelf, `[data-id="${draggableId}"]`) : blocks.get(draggableId)!; }
     const moving = isNew ? add(draggableId.slice(4) as Kind) : bundle?.element ?? blocks.get(draggableId)!;
-    let column = destination ? columnOf(destination.droppableId) : null;
+    let column = destination ? columnOf(destination.droppableId) ?? null : null;
     if (beside) {
       column = newColumn();
       beside.column[beside.after ? 'after' : 'before'](column);
@@ -265,7 +265,7 @@ export function start(stage: HTMLElement): Cleanup {
     return first;
   }
 
-  const columnOf = (id: string) => [...held].find(([, entry]) => entry.id === id)![0];
+  const columnOf = (id: string) => [...held].find(([, entry]) => entry.id === id)?.[0];
 
   function add(kind: Kind): HTMLElement {
     const id = `${kind}-${++made}`;
@@ -360,7 +360,7 @@ export function start(stage: HTMLElement): Cleanup {
     const width = () => Math.round(box().width / scale()), height = () => Math.round(box().height / scale());
     const show = (name: string, value: number) => element.style.setProperty(name, `calc(${value} * var(--px))`);
     const thick = () => 6 * scale();
-    guide('size', { does: 'edge', label: 'Picture width', axis: 'x', step: 20, leap: 100, min: 80, max: () => Math.max(80, own().width / scale()), get: width, show: (value) => show('width', value) },
+    guide('size', { does: 'edge', label: 'Picture width', axis: 'x', step: 20, leap: 100, min: 20, max: () => own().width / scale(), get: width, show: (value) => show('width', value) },
       () => [box().right - thick(), box().top, box().right, box().bottom - 3 * thick()]);
     guide('size', { does: 'edge', label: 'Picture height', axis: 'y', step: 20, leap: 100, min: 60, max: 600, get: height, show: (value) => show('height', value) },
       () => [box().left, box().bottom - thick(), box().right - 3 * thick(), box().bottom]);
@@ -378,7 +378,7 @@ export function start(stage: HTMLElement): Cleanup {
       does: 'shape',
       start: () => { from = { w: width(), h: height() }; before = styleOf(element); },
       move: (x, y, { shift }) => {
-        const w = Math.min(Math.max(from.w + x, 80), own().width / scale());
+        const w = Math.min(Math.max(from.w + x, 20), own().width / scale());
         show('width', w);
         show('height', Math.min(Math.max(shift ? from.h + y : from.h * w / from.w, 60), 600));
         corner.dataset.value = `${width()} × ${height()}`;

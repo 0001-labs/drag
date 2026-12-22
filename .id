@@ -19,7 +19,6 @@ tdLLLL Command
 DR pgfuzS / documentation home page with Play
 DR moGxpR element element adapter module with draggables, drop targets and monitors for native drag and drop
 DR mosEMh elements web components module with the drag list, drag item and drag handle custom elements
-DR modWJh flow list flow module that measures starts, sizes, margins and gaps so siblings shift once
 DR moZoud grid grid module for moving things square by square on a surface
 DR moMjMt index package entry point that exports the public API
 DR moYUBN platform native drag event helpers for pointer input and data transfer
@@ -414,6 +413,8 @@ DR beQPxk behaviour-swipe swipe, past the mark it goes; Let go before that and i
 DR berPMr behaviour-stop stops, settles at the nearest stop, or where a flick sends it
 DR betEkB behaviour-line insertion line, a line shows where it will go
 DR betHBm behaviour-keys keys, what a hand can do, the keyboard can do, and a screen reader says where it went
+DR opPrDs SortableOptions.tryDrop
+DR fnuyre SortableController.retry
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx
@@ -681,3 +682,5 @@ DR mosEMh evdUeB
 DR mosEMh evnFov
 DR mosEMh evXCsp
 DR mosEMh evtxjk
+DR tyGvio opPrDs
+DR tynETv fnuyre
