@@ -27,16 +27,16 @@ export default function Shell(ctx: Ctx<{ title: string; description?: string }>)
       <meta name="description" content={description} />
       <link rel="canonical" href={address} />
       <link rel="sitemap" href="/sitemap-index.xml" />
-      <link rel="shortcut icon" href="/icons/handle.svg" type="image/svg+xml" />
+      <link rel="shortcut icon" href="/ds1/icons/handle.svg" type="image/svg+xml" />
       <meta property="og:title" content={title} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={address} />
       <meta property="og:description" content={description} />
       <meta property="og:site_name" content="Drag" />
       <meta name="twitter:card" content="summary_large_image" />
-      <link rel="stylesheet" href="/one.css" />
-      <link rel="stylesheet" href="/prose.css" />
-      <link rel="stylesheet" href="/controls.css" />
+      <link rel="stylesheet" href="/ds1/one.css" />
+      <link rel="stylesheet" href="/ds1/prose.css" />
+      <link rel="stylesheet" href="/ds1/controls.css" />
       <link rel="preconnect" href="https://designsystem1.com" crossorigin="" />
       <link rel="stylesheet" href={licensedFonts} />
     </head>

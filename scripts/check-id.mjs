@@ -61,9 +61,9 @@ want('play', 'Component');
 for (const path of files('examples', /\.css$/)) want(`example-${basename(path, '.css')}`, 'Example');
 for (const path of files('bombadil/pages', /\.html$/)) want(`fixture-${basename(path, '.html')}`, 'Fixture');
 for (const name of Object.keys(manifest.scripts)) want(`run-${name}`, 'Command');
-const sitemap = 'docs-dist/sitemap-0.xml';
+const sitemap = 'docs-dist/sitemap-1.xml';
 const pages = existsSync(join(root, sitemap)) ? [...read(sitemap).matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((match) => match[1]) : [];
-for (const path of pages) want(path, 'Page');
+for (const path of pages) if (!/^\/examples\/./.test(path)) want(path, 'Page');
 
 const claims = new Map(directory.allocations.filter((entry) => entry.namespace === NS).map((entry) => [entry.key, entry.code]));
 const problems = [...directoryHealth(directory), ...(directory.unread ?? []).map((line) => `Unread line in .id: ${line}`)];

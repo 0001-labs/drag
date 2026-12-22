@@ -2,7 +2,7 @@
   "name": "drag",
   "account_id": "ce6189d5ac975158991e207a3c4e1cd5",
   "compatibility_date": "2026-10-19",
-  // docs-dist holds the assets the published docs load; `vp run deploy` adds Play and the test pages at /test/.
+  // `vp run site` builds the front page, the examples and the test pages at /test/ into docs-dist.
   "assets": {
     "directory": "./docs-dist",
     "not_found_handling": "404-page",

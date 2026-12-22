@@ -8,8 +8,5 @@
     "pages",
     "../src",
     "../play"
-  ],
-  "exclude": [
-    "../play/ds1"
   ]
 }

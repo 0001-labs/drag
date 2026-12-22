@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const root = dirname(require.resolve('@0001-labs/design-system-1/ds1/1-root/one.css'))
-const to = join(dirname(fileURLToPath(import.meta.url)), '../play/ds1')
+const to = join(dirname(fileURLToPath(import.meta.url)), '../node_modules/.cache/drag-public/ds1')
 const seen = new Set()
 
 function take(file, target = relative(root, file)) {

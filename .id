@@ -38,7 +38,7 @@ DR monTBR bombadil-drag Bombadil actions and properties every drag must keep
 DR mozceJ bombadil-run serves the test pages and runs Bombadil against them
 DR morADt bombadil-spec Bombadil specification exporting the probed properties
 DR moCApQ scripts-check-id checks every module, export, event, page and script has its ID in .id
-DR moviTD scripts-ds1-public copies Design system 1 styles and fonts into Play
+DR moviTD scripts-ds1-public copies Design system 1 styles and fonts for the site
 DR motYMy scripts-release release script that versions, packs and tags an npm release
 DR momRzR scripts-site builds the documentation site with Play and the test pages
 DR fnASkh combine combines several cleanup functions into one
@@ -379,6 +379,7 @@ DR exVZKz example-week week example, plans that move and stretch by the quarter
 DR fxNUZx fixture-examples test page that runs any one documentation example
 DR tdpQWT run-site builds the documentation site with its examples
 DR tdkvrr run-preview builds the documentation site and serves it on this Mac
+DR pgdqJV /examples/ gallery of every working example, grouped by what a hand does
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx

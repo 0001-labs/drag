@@ -7,7 +7,6 @@ export default tseslint.config(
       'dist/**',
       'docs-dist/**',
       'node_modules/**',
-      'play/ds1/**',
       'docs/src/vendor/**',
     ],
   },

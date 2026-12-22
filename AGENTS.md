@@ -4,13 +4,14 @@
 
 Ezo list: [`18PZXO`](https://ezo.gs/18PZXO) (Drag), where this project's documentation lives.
 
-Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the documentation's front page (`play/`, mounted by `docs/src/components/Play.tsx`; `/playground/` redirects there). Call it Play, never playground. Product code: `DRAG`, as recorded in System. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
+Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the front page (`play/`). Call it Play, never playground. Product code: `DRAG`, as recorded in System. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
 
 ## System parts
 
 System node: `drag` ([map](https://sy.0001.dev/system?focus=drag)). Selected requirements: `documentation`, `sharing`, `ds1`, `platform-web`, `stack-cloudflare`.
 
-- Edit prose in the [Consistency editor](https://consistency.site/?open=43KTNU). `vp run preview` builds `docs/` (shell, Play, that prose) and the live `examples/`, and serves http://localhost:5190.- This is a public static library site: no sign-in, accounts, backend, payments or personal data. Support and licensing point to the public repository. Per the explicit documentation design decision, omit site legal links from this static library docs footer. Feature flags do not apply to complete static documentation.
+- Edit prose in the [Consistency editor](https://consistency.site/?open=43KTNU). The front page and `/examples/` are served from this repository: `vp run preview` builds them from `docs/` and `examples/` at http://localhost:5190 and `vp run deploy` publishes them.
+- This is a public static library site: no sign-in, accounts, backend, payments or personal data. Support and licensing point to the public repository. Per the explicit documentation design decision, omit site legal links from this static library docs footer. Feature flags do not apply to complete static documentation.
 - Docs describe the source of the latest release. A docs deployment is not a package release or a public-source push.
 
 ## Checks and release
