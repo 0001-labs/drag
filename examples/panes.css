@@ -1,0 +1,27 @@
+.ex-panes {
+  --paper: #f3f3f3;
+  --ink: #1e1e1e;
+  --face: var(--ds-typeface-mono);
+  --edge: #1e1e1e;
+  padding: var(--u);
+  align-content: stretch;
+
+  & .window { display: grid; grid-template: minmax(0, 1fr) calc(1 * var(--px)) calc(var(--log) * var(--px)) / calc(var(--folders) * var(--px)) calc(1 * var(--px)) calc(var(--mails) * var(--px)) calc(1 * var(--px)) minmax(0, 1fr); min-height: calc(22 * var(--u)); border: calc(1 * var(--px)) solid var(--edge); background: #ffffff; }
+  & .window > :not(.divider) { min-width: 0; overflow: hidden; }
+  & li { padding-inline: calc(8 * var(--px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & li[aria-current] { background: #1e1e1e; color: #ffffff; }
+  & li b { font-weight: inherit; text-decoration: underline; }
+  & .reader { padding: 0 var(--u); }
+  & .reader :is(h3, p) { padding-block-end: var(--u); }
+  & .reader h3 { font-weight: 700; }
+  & .divider { position: relative; z-index: 1; background: var(--edge); outline: 0; cursor: col-resize; }
+  & .divider::before { content: ''; position: absolute; inset: 0 calc(-7 * var(--px)); }
+  & .divider::after { content: attr(data-value); position: absolute; inset: 50% auto auto 50%; padding-inline: calc(6 * var(--px)); background: #ff4438; color: #ffffff; translate: -50% -50%; opacity: 0; pointer-events: none; }
+  & .divider[data-pane="folders"] { grid-area: 1 / 2; } & .divider[data-pane="mails"] { grid-area: 1 / 4; }
+  & .divider[data-pane="log"] { grid-area: 2 / 1 / auto / -1; cursor: row-resize; }
+  & .divider[data-pane="log"]::before { inset: calc(-7 * var(--px)) 0; }
+  & .divider:is(:hover, :focus-visible, [data-active]) { background: #ff4438; box-shadow: 0 0 0 calc(1 * var(--px)) #ff4438; }
+  & .divider:is(:focus-visible, [data-active])::after { opacity: 1; }
+  & .folders { grid-area: 1 / 1; } & .mails { grid-area: 1 / 3; } & .reader { grid-area: 1 / 5; }
+  & .log { grid-area: 3 / 1 / auto / -1; margin: 0; padding-inline: calc(8 * var(--px)); background: #f9f6ef; color: #5a5a5a; font: inherit; }
+}

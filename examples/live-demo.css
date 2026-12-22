@@ -1,0 +1,17 @@
+.ex-live-demo {
+  --paper: #f7cfe2;
+  --ink: #1e1e1e;
+  --face: var(--ds-typeface-mono);
+  padding: calc(1.5 * var(--u)) var(--u);
+
+  & .receipt { width: min(100%, 17 * var(--u)); margin-inline: auto; padding: var(--u); background: #ffffff; clip-path: polygon(0 0, 100% 0, 100% 100%, 96% calc(100% - 8px), 92% 100%, 88% calc(100% - 8px), 84% 100%, 80% calc(100% - 8px), 76% 100%, 72% calc(100% - 8px), 68% 100%, 64% calc(100% - 8px), 60% 100%, 56% calc(100% - 8px), 52% 100%, 48% calc(100% - 8px), 44% 100%, 40% calc(100% - 8px), 36% 100%, 32% calc(100% - 8px), 28% 100%, 24% calc(100% - 8px), 20% 100%, 16% calc(100% - 8px), 12% 100%, 8% calc(100% - 8px), 4% 100%, 0 calc(100% - 8px)); }
+  & h3 { padding-block-end: var(--u); text-align: center; text-transform: uppercase; }
+  & drag-list { display: flex; flex-direction: column; border-block: calc(1 * var(--px)) dashed currentColor; padding-block: calc(var(--u) / 2); }
+  & drag-item { display: flex; gap: calc(var(--u) / 2); height: calc(1.5 * var(--u)); line-height: calc(1.5 * var(--u)); background: #ffffff; }
+  & drag-item > span:nth-of-type(1) { flex: 1; }
+  & drag-item[data-dragging] { opacity: 0.35; }
+  & drag-handle { width: var(--u); background: radial-gradient(circle, currentColor calc(1 * var(--px)), transparent calc(1.4 * var(--px))) 0 0 / calc(5 * var(--px)) calc(5 * var(--px)); background-origin: content-box; background-clip: content-box; padding: calc(8 * var(--px)) calc(5 * var(--px)); cursor: grab; }
+  & drag-handle:focus-visible { outline: calc(2 * var(--px)) solid currentColor; }
+  & .receipt > p { display: flex; justify-content: space-between; padding-block: calc(var(--u) / 2); font-weight: 700; }
+  & small { display: block; min-height: calc(2 * var(--u)); font-size: inherit; color: #5a5a5a; }
+}

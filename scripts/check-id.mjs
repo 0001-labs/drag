@@ -15,8 +15,8 @@ const pattern = new Map(directory.taxonomies.map((entry) => [entry.name, entry.p
 const wanted = [];
 const want = (key, taxonomy, parent) => wanted.push({ key, pattern: pattern.get(taxonomy), parent });
 
-const sources = [...files('src', /\.ts$/), ...files('play', /\.tsx?$/), ...files('bombadil', /\.mjs$/), ...files('scripts', /\.mjs$/)];
-const moduleKey = (path) => path.startsWith('src/') ? basename(path, '.ts') : path.replace(/\.[^.]+$/, '').replace('/', '-');
+const sources = [...files('src', /\.ts$/), ...files('play', /\.tsx?$/), ...files('bombadil', /\.mjs$/), ...files('scripts', /\.mjs$/), ...files('examples/kit', /\.ts$/), 'examples/index.ts'];
+const moduleKey = (path) => path.startsWith('src/') ? basename(path, '.ts') : path.replace(/\.[^.]+$/, '').replaceAll('/', '-');
 for (const path of sources) want(moduleKey(path), 'Module');
 
 const config = ts.parseJsonConfigFileContent(ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile).config, ts.sys, root);
@@ -58,6 +58,7 @@ for (const entry of entries) {
 for (const path of files('src', /\.ts$/)) for (const match of read(path).matchAll(/(?:#emit|CustomEvent(?:<[^>]*>)?)\(\s*'([a-z0-9-]+)'/g)) want(match[1], 'Event', basename(path, '.ts'));
 
 want('play', 'Component');
+for (const path of files('examples', /\.css$/)) want(`example-${basename(path, '.css')}`, 'Example');
 for (const path of files('bombadil/pages', /\.html$/)) want(`fixture-${basename(path, '.html')}`, 'Fixture');
 for (const name of Object.keys(manifest.scripts)) want(`run-${name}`, 'Command');
 const sitemap = 'docs-dist/sitemap-0.xml';
@@ -77,7 +78,7 @@ for (const { key, parent } of wanted) {
   const line = parent && claims.has(key) && claims.has(parent) ? `${claims.get(parent)} ${claims.get(key)}` : undefined;
   if (line && !junctions.has(line)) problems.push(`Add the junction line ${NS} ${line} to .id (${parent} holds ${key})`);
 }
-const code = Object.fromEntries([...sources, ...files('bombadil/pages', /\.ts$/)].map((path) => [path, read(path)]));
+const code = Object.fromEntries([...sources, ...files('examples', /\.ts$/), ...files('bombadil/pages', /\.ts$/)].map((path) => [path, read(path)]));
 problems.push(...hardcodedCodes(code).map((found) => `${found.path}:${found.line} writes ${found.code} into source: read it from .id`));
 
 if (problems.length) {

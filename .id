@@ -13,6 +13,7 @@ evLLLL Event
 coLLLL Component
 pgLLLL Page
 fxLLLL Fixture
+exLLLL Example
 tdLLLL Command
 DR pgfuzS / documentation home page with Play
 DR moGxpR element element adapter module with draggables, drop targets and monitors for native drag and drop
@@ -342,6 +343,43 @@ DR pgDZWh /start-here/manual-setup/ native drag guide registering draggables, dr
 DR pgTpBQ /start-here/sortable/ sortable lists guide with a pointer preview and keyboard controls
 DR pgdsgk /start-here/web-components/ web components guide reordering an HTML list
 DR tdyAHs run-id checks the IDs in .id
+DR moYkYo examples-kit-dom example helpers that find, place and slide elements
+DR moxqPP examples-kit-hand example helper that turns grid drags into grips and value handles
+DR moStmM examples-kit-linked example helper that ties several spacing handles to one value
+DR mofmgG examples-kit-pictures drawn pictures for the examples
+DR mogLgY examples-index list of the examples with their groups, titles and gestures
+DR opQCFN GridOptions.swipe
+DR exHCUR example-board board example, cards between columns, and columns by their name
+DR exZToE example-card-spacing cards and columns example, one pull respaces every card in the row
+DR exEdAh example-columns table columns example, widen a column at its edge, move it by its name
+DR exzLiK example-crop crop a print example, frame it on the left, see the print on the right
+DR exDrWj example-diagram diagram example, boxes on squares, joined by arrows
+DR exUqCs example-files files into a letter example, drop files from your desk, or from the shelf
+DR expvye example-grid floor plan example, furnish a room square by square
+DR exrjAz example-home lists and folders example, drop one list on another to make a folder
+DR exGXAm example-image-resize picture in a text example, the text makes way as the picture grows
+DR exekED example-keyboard-reorder without a pointer example, buttons and keys, and the words a screen reader hears
+DR exeusz example-live-demo html list example, three tags and no setup
+DR exjksd example-marquee contact sheet example, draw around the good ones, then carry them off
+DR exLABu example-mixer knobs and faders example, the same hand, turned into values
+DR exJWEU example-outline table of contents example, a chapter carries its sections. Drop on one to go inside
+DR exLrNf example-page-blocks page builder example, sections, columns and blocks. Drop beside one to make a column
+DR exsnAW example-page-spacing page spacing example, pull the space between headline, picture and text
+DR exrmVp example-panes split panes example, folders, messages and a log that share one window
+DR exLJPM example-poster poster example, move, size and turn, with guides that hold on
+DR exNhzY example-slides storyboard example, a strip that only moves sideways
+DR exPZuC example-sortable set list example, move a song and every start time follows
+DR exzPHr example-stat-spacing figures example, set the air around a number
+DR exkToe example-swipe swipes and sheets example, rows that slide away and a sheet that knows three heights
+DR extuuX example-tiles tiles example, push the others aside, or swap two
+DR expqVq example-timeline film timeline example, move and trim clips under the playhead
+DR exXPut example-toolbar your own toolbar example, drag in what you use, drag out what you do not
+DR exwKjn example-wall picture wall example, a picture lands on squares and pushes the rest down
+DR exVZKz example-week week example, plans that move and stretch by the quarter
+DR fxNUZx fixture-examples test page that runs any one documentation example
+DR tdpQWT run-site builds the documentation site with its examples
+DR tdkvrr run-preview builds the documentation site and serves it on this Mac
+DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx
 DR movGyv fnZQhX

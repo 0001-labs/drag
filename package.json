@@ -66,6 +66,8 @@
   "scripts": {
     "build": "vp pack",
     "deploy": "vp run build && node scripts/site.mjs && vp exec wrangler deploy",
+    "site": "node scripts/ds1-public.mjs && tsx docs/src/vendor/docs-kit/src/cli.ts build docs",
+    "preview": "vp run site && vp preview docs --outDir ../node_modules/.cache/drag-site --port 5190 --strictPort",
     "bombadil": "node bombadil/run.mjs",
     "lint": "eslint .",
     "typecheck": "tsrs --noEmit",

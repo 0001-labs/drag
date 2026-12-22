@@ -1,0 +1,15 @@
+/** @jsxImportSource @0001-labs/docs-kit */
+import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
+import type { Example } from '../../../examples/index';
+import { exampleId } from '../ids';
+import Stage from './Stage';
+
+export default function Gallery(ctx: Ctx<{ examples: readonly Example[] }>) {
+  return <div class="gallery">
+    {ctx.props.examples.map((example) => <article id={exampleId(example.slug)} data-wide={Boolean(example.wide)}>
+      <Stage example={example} />
+      <h3><a href={`/examples/${example.slug}/`}>{example.title}</a></h3>
+      <p>{example.line}</p>
+    </article>)}
+  </div>;
+}

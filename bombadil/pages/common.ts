@@ -52,7 +52,13 @@ addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
 
 const text = (element: Element | null) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 const outsideOverlay = (element: Element) => !element.closest('[data-drag-overlay]');
-const handles = () => [...document.querySelectorAll('[data-id], drag-item, .play-cell, .play-column__name')].filter(outsideOverlay).map(text).sort().join(' | ');
+let handles = () => [...document.querySelectorAll('[data-id], drag-item, .play-cell, .play-column__name')].filter(outsideOverlay).map(text).sort().join(' | ');
+
+let nameOf = (element: Element | null) => text(element);
+export function watch(items: () => string, name: (element: Element | null) => string): void {
+  handles = items;
+  nameOf = name;
+}
 
 let lifted: { by: 'key' | 'pointer'; handles: string; focused: Element | null; label: string; pressed: boolean; landing: boolean } | null = null;
 const landing = () => { if (lifted) lifted.landing = true; };
@@ -165,7 +171,7 @@ function check(was: NonNullable<typeof lifted>): void {
   if (now !== was.handles) problem('items_survive_a_drag', `before: ${was.handles.slice(0, 100)} after: ${now.slice(0, 100)}`);
   if (was.by === 'key' && !was.pressed && lastInput === 'key' && !root.hasAttribute('data-drag-active')) {
     const active = document.activeElement;
-    if (!active || active === document.body || text(active) !== was.label) {
+    if (!active || active === document.body || nameOf(active) !== was.label) {
       problem('focus_returns_after_keyboard_drag', `lifted ${was.label}, focus is on ${active ? `${active.localName} "${text(active).slice(0, 40)}"` : 'nothing'}`);
     }
   }
@@ -179,7 +185,7 @@ new MutationObserver(() => {
     probe.drags++;
     probe.settled = false;
     const focused = document.activeElement;
-    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: handles(), focused, label: text(focused), pressed: false, landing: false };
+    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: handles(), focused, label: nameOf(focused), pressed: false, landing: false };
     if (lifted.by === 'key') {
       const box = document.querySelector('[data-drag-overlay]')?.firstElementChild?.getBoundingClientRect();
       if (box && (box.right <= 0 || box.bottom <= 0 || box.left >= innerWidth || box.top >= innerHeight)) {

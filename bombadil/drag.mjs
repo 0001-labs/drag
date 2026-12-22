@@ -131,8 +131,8 @@ export function dragSpec() {
     const overlay = document.querySelector('[data-drag-overlay]');
     const topLayer = [...document.querySelectorAll('dialog, [popover]')].filter((element) => element !== overlay && element.matches(':modal, :popover-open'));
     const buried = overlay && preview && topLayer.length && !overlay.matches(':popover-open') ? [`the preview is under ${name(topLayer[0])}`] : [];
-    const grabbable = [...document.querySelectorAll('[data-drag-handle], drag-item, .fixture-tile, .fixture-piece, .fixture-card')].filter(outside).map(box).filter(shown).slice(0, 40);
-    const zones = [...document.querySelectorAll('[data-list], .play-column__cells, .play-list__columns, .fixture-tiles, .fixture-surface, .fixture-scroller, .play-board-scroller')].map(box).filter(shown).slice(0, 30);
+    const grabbable = [...document.querySelectorAll('[data-drag-handle], drag-item, .fixture-tile, .fixture-piece, .fixture-card, [data-grab], .stage [tabindex], .stage [draggable="true"]')].filter(outside).map(box).filter(shown).slice(0, 40);
+    const zones = [...document.querySelectorAll('[data-list], .stage, .play-column__cells, .play-list__columns, .fixture-tiles, .fixture-surface, .fixture-scroller, .play-board-scroller')].map(box).filter(shown).slice(0, 30);
     return {
       path: window.location.pathname + window.location.search,
       dragging,
@@ -151,7 +151,7 @@ export function dragSpec() {
       grabbable,
       zones,
       size: [window.innerWidth, window.innerHeight],
-      focused: !!document.activeElement?.closest?.('[data-drag-handle], drag-handle, [data-keyboard]'),
+      focused: !!document.activeElement?.closest?.('[data-drag-handle], drag-handle, [data-keyboard], .stage'),
     };
   });
 

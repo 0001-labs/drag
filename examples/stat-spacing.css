@@ -1,0 +1,13 @@
+.ex-stat-spacing {
+  --paper: #002d1c;
+  --ink: #ccff4d;
+  --wash: #ccff4d;
+  --on-wash: #002d1c;
+  min-height: calc(24 * var(--u));
+  padding: var(--u);
+
+  & .stats { display: flex; }
+  & .stats > div { flex: 1 1 0; min-width: 0; border-block-start: calc(1 * var(--px)) solid currentColor; padding-block-start: calc(var(--u) / 2); }
+  & dd:not(.note) { font: 400 clamp(calc(20 * var(--px)), 13cqi - 24 * var(--px), calc(76 * var(--px))) / 1 "Inter Arrows", "Olivetti Dot", var(--ds-typeface-mono); letter-spacing: -0.04em; }
+  & .note { color: #7cb598; }
+}

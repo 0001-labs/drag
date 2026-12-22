@@ -1,0 +1,15 @@
+.ex-outline {
+  --paper: #47051c;
+  --ink: #f5e4e6;
+  align-content: start;
+  padding: calc(2 * var(--u)) var(--u);
+
+  & .book { width: min(100%, 26 * var(--u)); margin-inline: auto; }
+  & h3 { padding-block-end: var(--u); color: #eba1ae; font: 500 calc(44 * var(--px)) / 1 var(--ds-typeface-canon); letter-spacing: -0.03em; }
+  & li { background: var(--paper); }
+  & p { display: flex; align-items: baseline; gap: calc(var(--u) / 2); padding-block: calc(4 * var(--px)); font: 500 calc(20 * var(--px)) / calc(1.2 * var(--u)) var(--ds-typeface-canon); letter-spacing: -0.01em; }
+  & b { flex: none; min-width: calc(1.75 * var(--u)); color: #eba1ae; font: 400 calc(13 * var(--px)) / 1 var(--ds-typeface-regular); font-variant-numeric: tabular-nums; }
+  & li ol { padding-inline-start: calc(1.75 * var(--u) + 10 * var(--px)); }
+  & li li p { font-size: calc(17 * var(--px)); line-height: var(--u); }
+  & li[data-drag-combine] > p { background: #750e32; box-shadow: 0 0 0 calc(4 * var(--px)) #750e32; }
+}

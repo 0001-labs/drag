@@ -1,0 +1,16 @@
+.ex-keyboard-reorder {
+  --paper: #000000;
+  --ink: #ffffff;
+  color-scheme: dark;
+  padding: calc(1.5 * var(--u)) var(--u);
+
+  & .form { width: min(100%, 28 * var(--u)); margin-inline: auto; font-size: calc(20 * var(--px)); }
+  & h3 { padding-block-end: var(--u); font: 500 calc(32 * var(--px)) / 1.1 var(--ds-typeface-medium); letter-spacing: -0.03em; }
+  & drag-item { display: flex; align-items: center; gap: calc(var(--u) / 2); height: calc(3 * var(--u)); border-block-start: calc(1 * var(--px)) solid #5a5a5a; background: #000000; }
+  & drag-item > span { flex: 1; min-width: 0; }
+  & drag-handle { display: grid; place-items: center; width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #eaff00; color: #000000; cursor: grab; }
+  & button { padding: calc(6 * var(--px)) calc(12 * var(--px)); border-radius: calc(4 * var(--px)); background: #2a2a2a; font-size: calc(16 * var(--px)); }
+  & button:disabled { opacity: 0.4; cursor: default; }
+  & :is(button, drag-handle):focus-visible { outline: calc(3 * var(--px)) solid #eaff00; outline-offset: calc(3 * var(--px)); }
+  & .heard { min-height: calc(3 * var(--u)); padding-block-start: var(--u); border-block-start: calc(1 * var(--px)) solid #5a5a5a; color: #eaff00; font-size: calc(17 * var(--px)); }
+}

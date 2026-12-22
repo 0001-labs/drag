@@ -14,7 +14,7 @@
 .play .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 0 var(--square);
   min-height: var(--square);
   line-height: 16px;

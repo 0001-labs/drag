@@ -1,0 +1,26 @@
+.ex-grid {
+  --paper: #ffffff;
+  --ink: #1e1e1e;
+  padding: calc(1.5 * var(--u)) var(--u);
+
+  & .plan { width: 100%; max-width: calc(44 * var(--u)); margin-inline: auto; }
+  & .room { position: relative; aspect-ratio: var(--columns) / var(--rows); outline: calc(7 * var(--px)) solid var(--ink); background: linear-gradient(#0000000f 1px, transparent 1px) 0 0 / calc(100% / var(--columns)) calc(100% / var(--rows)), linear-gradient(90deg, #0000000f 1px, transparent 1px) 0 0 / calc(100% / var(--columns)) calc(100% / var(--rows)); }
+  & .room::after { content: ''; position: absolute; inset: 100% auto auto 30%; width: 16%; height: calc(7 * var(--px)); background: var(--paper); }
+  & .piece { position: absolute; left: calc(var(--x) * 100% / var(--columns)); top: calc(var(--y) * 100% / var(--rows)); width: calc(var(--w) * 100% / var(--columns)); height: calc(var(--h) * 100% / var(--rows)); padding: 1px; cursor: grab; }
+  & .piece i { position: relative; display: block; height: 100%; border: calc(1.5 * var(--px)) solid var(--ink); border-radius: calc(3 * var(--px)); background: #ffffff; }
+  & .piece i::before, & .piece i::after { content: ''; position: absolute; border: inherit; border-radius: inherit; }
+  & [data-kind="Sofa"] i { background: #f4ab9f; } & [data-kind="Sofa"] i::before { inset: auto 12% 0; height: 66%; border-width: calc(1.5 * var(--px)) calc(1.5 * var(--px)) 0; } & [data-kind="Sofa"] i::after { display: none; }
+  & [data-kind="Sofa"][data-turned] i::before { inset: 12% 0 12% auto; width: 66%; height: auto; border-width: calc(1.5 * var(--px)) 0 calc(1.5 * var(--px)) calc(1.5 * var(--px)); }
+  & [data-kind="Bed"] i { background: #b5e7f9; } & [data-kind="Bed"] i::before { inset: 6% 8% auto; height: 18%; background: #ffffff; } & [data-kind="Bed"] i::after { inset: 32% 0 0; border-width: calc(1.5 * var(--px)) 0 0; border-radius: 0; }
+  & [data-kind="Bed"][data-turned] i::before { inset: 8% auto 8% 6%; width: 18%; height: auto; } & [data-kind="Bed"][data-turned] i::after { inset: 0 0 0 32%; border-width: 0 0 0 calc(1.5 * var(--px)); }
+  & [data-kind="Table"] i { border-radius: 50%; background: #fec20d; } & [data-kind="Table"] i::before { inset: 30%; border-radius: 50%; } & [data-kind="Table"] i::after { display: none; }
+  & [data-kind="Desk"] i { background: #e8dec2; } & [data-kind="Desk"] i::before { inset: 22% 34%; } & [data-kind="Desk"] i::after { display: none; }
+  & [data-kind="Chair"] i { border-radius: 30%; background: #ccccff; } & [data-kind="Chair"] i::before { inset: 0 0 auto; height: 26%; } & [data-kind="Chair"] i::after { display: none; }
+  & [data-kind="Plant"] i { border-radius: 50%; background: #7cb598; } & [data-kind="Plant"] i::before { inset: 28%; border-radius: 50%; } & [data-kind="Plant"] i::after { display: none; }
+  & .piece[data-held] { z-index: 2; cursor: grabbing; }
+  & .piece[data-clash] i { border-color: #de0331; background: #ffd9d6; }
+  & .piece[data-leaving] { opacity: 0.45; }
+  & .piece:focus-visible { outline: 0; } & .piece:focus-visible i { outline: calc(3 * var(--px)) solid #594dff; outline-offset: calc(1 * var(--px)); }
+  & .shelf { display: flex; flex-wrap: wrap; gap: 0 var(--u); padding-block-start: calc(1.25 * var(--u)); }
+  & .shelf button { line-height: calc(1.5 * var(--u)); cursor: grab; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 0.25em; }
+}

@@ -1,0 +1,11 @@
+.ex-slides {
+  --paper: #fec20d;
+  --ink: #1e1e1e;
+  --face: "Inter Arrows", "Olivetti Dot", var(--ds-typeface-mono);
+
+  & .strip { display: flex; gap: calc(var(--u) / 2); padding: calc(2 * var(--u)) var(--u); overflow-x: auto; scrollbar-width: none; }
+  & li { flex: none; width: calc(12 * var(--u)); padding: calc(8 * var(--px)); background: #ffffff; }
+  & figure { height: calc(8 * var(--u)); }
+  & p { display: flex; gap: calc(var(--u) / 2); min-height: calc(3 * var(--u)); padding-block-start: calc(8 * var(--px)); letter-spacing: 0; }
+  & b { flex: none; color: #de0331; font-weight: inherit; }
+}

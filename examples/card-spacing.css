@@ -1,0 +1,13 @@
+.ex-card-spacing {
+  --paper: #ffffff;
+  --wash: #1e1e1e;
+  padding: var(--u);
+  align-content: stretch;
+
+  & .cards { display: flex; align-items: stretch; min-height: calc(22 * var(--u)); }
+  & article { flex: 1 1 0; min-width: 0; padding: calc(var(--u) / 2) calc(var(--u) / 2) var(--u); border-radius: calc(4 * var(--px)); }
+  & article:nth-of-type(1) { background: #594dff; color: #ffffff; --wash: #ffffff; --on-wash: #594dff; }
+  & article:nth-of-type(2) { background: #f5aad1; }
+  & article:nth-of-type(3) { background: #eaff00; }
+  & h3 { font: 400 clamp(calc(24 * var(--px)), 13cqi - 12 * var(--px), calc(104 * var(--px))) / 0.86 var(--ds-typeface-compressed); letter-spacing: -0.02em; text-transform: uppercase; }
+}

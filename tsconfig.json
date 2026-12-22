@@ -26,7 +26,8 @@
     "src",
     "eslint.config.js",
     "vite.config.ts",
-    "play"
+    "play",
+    "examples"
   ],
   "exclude": [
     "play/ds1"

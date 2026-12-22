@@ -1,0 +1,24 @@
+.ex-poster {
+  --paper: #b8c4c9;
+  --ink: #181456;
+  padding: calc(1.5 * var(--u)) var(--u);
+
+  & .poster { --q: calc(100cqi / 800); container-type: inline-size; position: relative; width: min(100%, 48 * var(--u)); margin-inline: auto; aspect-ratio: 5 / 3; background: #181456; }
+  & :is(.layer, .frame) { --q: calc(100cqi / 800); position: absolute; left: calc(var(--x) * var(--q)); top: calc(var(--y) * var(--q)); translate: -50% -50%; rotate: calc(var(--r) * 1deg); }
+  & .layer { cursor: move; outline: 0; white-space: nowrap; }
+  & .moon { width: calc(230 * var(--s) * var(--q)); aspect-ratio: 1; border-radius: 50%; background: #f5aad1; }
+  & .water { width: calc(420 * var(--s) * var(--q)); color: #69d8fb; }
+  & .water svg { display: block; width: 100%; overflow: visible; }
+  & .title { color: #eaff00; font: 400 calc(210 * var(--s) * var(--q)) / 0.82 var(--ds-typeface-compressed); letter-spacing: -0.02em; text-transform: uppercase; padding-block: 0.06em 0; }
+  & .date { color: #ffffff; font: 400 calc(24 * var(--s) * var(--q)) / 1.2 var(--ds-typeface-medium); }
+  & .frame { z-index: 1; outline: calc(1.5 * var(--px)) solid #ffffff; pointer-events: none; }
+  & .frame button { position: absolute; width: calc(22 * var(--px)); height: calc(22 * var(--px)); pointer-events: auto; }
+  & .frame button::after { content: ''; position: absolute; inset: calc(4 * var(--px)); background: #ffffff; outline: calc(1.5 * var(--px)) solid #ff4438; }
+  & .frame .size { inset: auto calc(-11 * var(--px)) calc(-11 * var(--px)) auto; cursor: nwse-resize; }
+  & .frame .turn { inset: calc(-32 * var(--px)) auto auto calc(50% - 11 * var(--px)); cursor: grab; }
+  & .frame .turn::after { border-radius: 50%; }
+  & .frame button:focus-visible { outline: 0; } & .frame button:focus-visible::after { background: #ff4438; }
+  & .guide { --q: calc(100cqi / 800); position: absolute; z-index: 1; background: #ff4438; pointer-events: none; }
+  & .guide[data-axis="x"] { inset: calc(-10 * var(--px)) auto calc(-10 * var(--px)) calc(var(--at) * var(--q)); width: 1px; }
+  & .guide[data-axis="y"] { inset: calc(var(--at) * var(--q)) calc(-10 * var(--px)) auto; height: 1px; }
+}

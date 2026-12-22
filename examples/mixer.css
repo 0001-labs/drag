@@ -1,0 +1,25 @@
+.ex-mixer {
+  --paper: #ff7a2f;
+  --ink: #1e1e1e;
+  --face: "Inter Arrows", "Olivetti Dot", var(--ds-typeface-mono);
+  padding: var(--u);
+
+  & .panel { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); gap: var(--u); width: min(100%, 30 * var(--u)); margin-inline: auto; padding: var(--u); border-radius: calc(10 * var(--px)); background: #e8e2d4; letter-spacing: 0; }
+  & svg { grid-column: 1 / -1; width: 100%; height: calc(6 * var(--u)); border-radius: calc(4 * var(--px)); background: #1e1e1e; }
+  & path { fill: none; stroke: #99ff73; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  & .knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--u) 0; }
+  & .faders { display: flex; }
+  & :is(.knobs, .faders) > div { flex: 1; display: grid; justify-items: center; align-content: space-between; gap: calc(6 * var(--px)); }
+  & .knob { position: relative; width: calc(3.5 * var(--u)); height: calc(3.5 * var(--u)); border-radius: 50%; background: radial-gradient(circle, #3a3a3a 56%, transparent 57%), conic-gradient(from -135deg, #ff4438 calc(var(--v) * 2.7deg), #c9c1ae 0 270deg, transparent 0); cursor: ns-resize; }
+  & .knob::after { content: ''; position: absolute; inset: 24% calc(50% - 1.5 * var(--px)) 52%; background: #ffffff; transform-origin: 50% calc(100% + 0.07 * var(--u)); rotate: calc(-135deg + var(--v) * 2.7deg); }
+  & .fader { position: relative; width: calc(2 * var(--u)); height: calc(174 * var(--px)); background: linear-gradient(#1e1e1e, #1e1e1e) 50% / calc(4 * var(--px)) 100% no-repeat; cursor: ns-resize; }
+  & .fader::after { content: ''; position: absolute; inset: auto 0 calc(var(--v) * 1.5 * var(--px)); height: calc(24 * var(--px)); border-radius: calc(3 * var(--px)); background: linear-gradient(#ffffff, #ffffff) 50% / 100% calc(2 * var(--px)) no-repeat #3a3a3a; }
+  & .tempo { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; padding-block-start: calc(10 * var(--px)); border-block-start: calc(1 * var(--px)) solid #1e1e1e; }
+  & .tempo b { font-size: calc(48 * var(--px)); font-weight: 400; line-height: 1; cursor: ns-resize; }
+
+  @container (max-width: 480px) {
+    & .panel { grid-template-columns: minmax(0, 1fr); }
+    & .knobs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .knob { width: calc(3 * var(--u)); height: calc(3 * var(--u)); }
+  }
+}

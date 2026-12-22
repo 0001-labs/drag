@@ -1,0 +1,27 @@
+.ex-files {
+  --paper: #781704;
+  --ink: #1e1e1e;
+  padding: var(--u);
+
+  & .table { display: grid; grid-template-columns: minmax(0, 1fr) calc(9 * var(--u)); gap: var(--u); align-items: start; width: min(100%, 44 * var(--u)); margin-inline: auto; }
+  & .letter { position: relative; min-height: calc(23 * var(--u)); padding: calc(1.5 * var(--u)) var(--u); background: #f9f6ef; font: 500 calc(19 * var(--px)) / calc(1.3 * var(--u)) var(--ds-typeface-canon); }
+  & .letter > * + :not(.line) { margin-block-start: calc(14 * var(--px)); }
+  & .line { position: absolute; inset-inline: var(--u); height: calc(3 * var(--px)); background: #ff4438; pointer-events: none; }
+  & figure :is(img, svg) { display: block; width: 100%; height: calc(8 * var(--u)); object-fit: cover; }
+  & figcaption { display: flex; justify-content: space-between; padding-block: calc(4 * var(--px)); font: 400 calc(13 * var(--px)) / var(--u) var(--ds-typeface-regular); }
+  & small { color: #797979; font-size: inherit; }
+  & figure.sheet { padding-inline: calc(12 * var(--px)); border: 1px solid #c9c1ae; background: #ffffff; }
+  & .shelf { display: grid; gap: calc(8 * var(--px)); color: #ffffff; }
+  & .shelf button { display: flex; align-items: center; gap: calc(10 * var(--px)); padding: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: #a03b27; cursor: grab; }
+  & .shelf button :is(svg, i) { flex: none; width: calc(48 * var(--px)); height: calc(36 * var(--px)); pointer-events: none; }
+  & .shelf button i { background: linear-gradient(#c9c1ae, #c9c1ae) 50% 30% / 60% 2px no-repeat, linear-gradient(#c9c1ae, #c9c1ae) 50% 50% / 60% 2px no-repeat, linear-gradient(#c9c1ae, #c9c1ae) 50% 70% / 60% 2px no-repeat #ffffff; }
+  & .shelf small { display: block; color: #f4ab9f; }
+  & .shelf label { position: relative; padding: calc(6 * var(--px)); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  & .shelf input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  & .shelf label:focus-within { outline: calc(2 * var(--px)) solid #ffffff; }
+
+  @container (max-width: 480px) {
+    & .table { grid-template-columns: minmax(0, 1fr); }
+    & .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

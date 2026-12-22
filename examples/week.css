@@ -1,0 +1,22 @@
+.ex-week {
+  --paper: #009b72;
+  --ink: #1e1e1e;
+  padding: var(--u);
+
+  & .week { display: grid; grid-template-columns: calc(1.5 * var(--u)) minmax(0, 1fr); padding: calc(8 * var(--px)) calc(8 * var(--px)) calc(8 * var(--px)) 0; border-radius: calc(4 * var(--px)); background: #ffffff; }
+  & .days { grid-column: 2; display: flex; }
+  & .days p { flex: 1; padding-inline-start: calc(6 * var(--px)); line-height: calc(1.5 * var(--u)); }
+  & .hours span { display: block; height: calc(2 * var(--u)); padding-inline-end: calc(6 * var(--px)); color: #797979; font-size: calc(12 * var(--px)); line-height: 1; text-align: end; font-variant-numeric: tabular-nums; }
+  & .sheet { position: relative; height: calc(var(--quarters) / 2 * var(--u)); background: linear-gradient(#1e1e1e24 1px, transparent 1px) 0 0 / 100% calc(2 * var(--u)), linear-gradient(90deg, #1e1e1e24 1px, transparent 1px) 0 0 / 20% 100%; cursor: crosshair; }
+  & .plan { --lane: 0; --lanes: 1; position: absolute; left: calc((var(--day) + var(--lane) / var(--lanes)) * 20% + 1px); top: calc(var(--from) / var(--quarters) * 100% + 1px); width: calc(20% / var(--lanes) - 2px); height: calc(var(--long) / var(--quarters) * 100% - 1px); overflow: hidden; padding: calc(4 * var(--px)) calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--tint); font-size: calc(12 * var(--px)); line-height: calc(14 * var(--px)); cursor: grab; }
+  & .plan b { display: block; font-family: var(--ds-typeface-medium); font-weight: inherit; }
+  & .plan[data-short] { padding-block: calc(2 * var(--px)); } & .plan[data-short] time { display: none; }
+  & [data-colour="yellow"] { --tint: #fde70c; } & [data-colour="pink"] { --tint: #f5aad1; } & [data-colour="red"] { --tint: #ff8a80; } & [data-colour="blue"] { --tint: #8fdffb; } & [data-colour="white"] { --tint: #1e1e1e; color: #ffffff; }
+  & .plan[data-held] { z-index: 2; box-shadow: 0 0 0 calc(2 * var(--px)) var(--ink); }
+  & .plan i { position: absolute; inset: auto 0 0; height: calc(8 * var(--px)); max-height: 40%; cursor: ns-resize; }
+
+  @container (max-width: 700px) {
+    & .plan { padding: calc(3 * var(--px)) calc(4 * var(--px)); font-size: calc(11 * var(--px)); letter-spacing: -0.02em; }
+    & .plan time { display: none; }
+  }
+}

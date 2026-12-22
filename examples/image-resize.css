@@ -1,0 +1,23 @@
+.ex-image-resize {
+  --paper: #e7eeea;
+  --ink: #002d1c;
+  --wash: #00885c;
+  align-content: start;
+  min-height: calc(25 * var(--u));
+  padding: calc(2 * var(--u)) clamp(var(--u), 8cqi, calc(8 * var(--u)));
+
+  & article { font-size: calc(17 * var(--px)); line-height: calc(1.35 * var(--u)); text-wrap: pretty; }
+  & h3 { margin-block-end: var(--u); font: 500 clamp(calc(32 * var(--px)), 4.6cqi, calc(56 * var(--px))) / 1.05 var(--ds-typeface-medium); letter-spacing: -0.045em; }
+  & p + p { margin-block-start: calc(var(--u) / 2); }
+  & figure { position: relative; float: left; width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin: calc(6 * var(--px)) calc(1.5 * var(--u)) calc(var(--u) / 2) 0; }
+  & .side { position: absolute; outline: 0; }
+  & .side::after { content: ''; position: absolute; border-radius: calc(2 * var(--px)); background: #ffffff; box-shadow: 0 0 0 calc(1.5 * var(--px)) var(--wash); }
+  & .side[data-side="right"] { inset: 0 calc(-8 * var(--px)) 0 auto; width: calc(16 * var(--px)); cursor: ew-resize; }
+  & .side[data-side="right"]::after { inset: calc(50% - 14 * var(--px)) calc(5 * var(--px)); }
+  & .side[data-side="bottom"] { inset: auto 0 calc(-8 * var(--px)); height: calc(16 * var(--px)); cursor: ns-resize; }
+  & .side[data-side="bottom"]::after { inset: calc(5 * var(--px)) calc(50% - 14 * var(--px)); }
+  & .corner { position: absolute; inset: auto calc(-8 * var(--px)) calc(-8 * var(--px)) auto; width: calc(16 * var(--px)); height: calc(16 * var(--px)); border-radius: 50%; background: #ffffff; box-shadow: inset 0 0 0 calc(3 * var(--px)) var(--wash); cursor: nwse-resize; }
+  & figure:is(:hover, :focus-within) { outline: calc(1.5 * var(--px)) solid var(--wash); }
+  & .side:is(:focus-visible, [data-active])::after, & .corner:is(:focus-visible, [data-active]) { background: var(--wash); outline: 0; }
+  & output { position: absolute; inset: auto auto calc(10 * var(--px)) calc(10 * var(--px)); padding: 0 calc(8 * var(--px)); border-radius: calc(10 * var(--px)); background: var(--wash); color: #ffffff; font-size: calc(12 * var(--px)); line-height: var(--u); font-variant-numeric: tabular-nums; }
+}

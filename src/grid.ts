@@ -55,6 +55,7 @@ export type GridKeyboardArgs = {
 export type GridOptions = {
   dragDistance?: number;
   touchHold?: number;
+  swipe?: 'x' | 'y';
   autoScrollEdge?: number;
   step?: number;
   pointerPoint?: (event: PointerEvent) => GridPoint;
@@ -196,8 +197,10 @@ export function createGrid(options: GridOptions = {}): GridController {
     }
     const client = pointOf(event);
     if (pending && event.pointerId === pending.pointerId) {
-      if (Math.hypot(client.x - pending.startX, client.y - pending.startY) < settings.dragDistance) return;
-      if (pending.input === 'touch') {
+      const x = Math.abs(client.x - pending.startX), y = Math.abs(client.y - pending.startY);
+      if (Math.hypot(x, y) < settings.dragDistance) return;
+      const swiped = options.swipe === 'x' ? x > y : options.swipe === 'y' && y > x;
+      if (pending.input === 'touch' && !swiped) {
         const gesture = pending.gesture, drag = pendingDrag(pending);
         clearPending();
         gesture.onCancel?.(drag);

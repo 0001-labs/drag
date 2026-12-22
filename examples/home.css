@@ -1,0 +1,20 @@
+.ex-home {
+  --paper: #f3f3f3;
+  --ink: #1e1e1e;
+  align-content: start;
+  min-height: calc(26 * var(--u));
+  padding: calc(2 * var(--u)) var(--u);
+
+  & .lists { width: min(100%, 24 * var(--u)); margin-inline: auto; }
+  & p { display: flex; align-items: center; justify-content: space-between; height: calc(2 * var(--u)); padding-inline: calc(14 * var(--px)); font-size: calc(17 * var(--px)); }
+  & li { margin-block-end: calc(4 * var(--px)); border-radius: calc(10 * var(--px)); background: #ffffff; }
+  & small { color: #797979; font-size: calc(14 * var(--px)); font-variant-numeric: tabular-nums; }
+  & .folder { padding: 0 calc(4 * var(--px)) calc(4 * var(--px)); background: #e1ddee; }
+  & .folder > p { padding-inline: calc(10 * var(--px)); color: #58478c; font-family: var(--ds-typeface-medium); }
+  & .folder > p small { color: inherit; }
+  & .folder ul { min-height: calc(2 * var(--u)); }
+  & .folder li:last-child { margin-block-end: 0; }
+  & li[data-chosen] { background: #594dff; color: #ffffff; }
+  & li[data-chosen] small { color: inherit; }
+  & li[data-drag-combine] { box-shadow: 0 0 0 calc(3 * var(--px)) #594dff; }
+}
