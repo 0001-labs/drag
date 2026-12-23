@@ -66,7 +66,7 @@
   "scripts": {
     "build": "vp pack",
     "deploy": "vp run site && vp exec wrangler deploy",
-    "site": "node scripts/ds1-public.mjs && tsx docs/src/vendor/docs-kit/src/cli.ts build docs && node scripts/site.mjs",
+    "site": "node scripts/ds1-public.mjs && tsx node_modules/@0001-labs/design-system-1/docs-kit/src/cli.ts build docs && node scripts/site.mjs",
     "preview": "vp run site && vp preview docs --outDir ../docs-dist --port 5190 --strictPort",
     "bombadil": "node bombadil/run.mjs",
     "measure": "node scripts/measure.mjs",
@@ -75,11 +75,10 @@
     "release": "node scripts/release.mjs",
     "id": "node scripts/check-id.mjs",
     "release:check": "vp run typecheck && vp run lint && vp run id",
-    "sync:check": "sync1 check",
-    "check": "vp run sync:check && vp run release:check"
+    "check": "vp run release:check"
   },
   "devDependencies": {
-    "@0001-labs/design-system-1": "0.6.42",
+    "@0001-labs/design-system-1": "0.6.84",
     "@0001-labs/id-1": "9.0.3",
     "@eslint/js": "^9.0.0",
     "@types/react": "^19.3.0",

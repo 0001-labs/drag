@@ -1,9 +1,0 @@
-{
-  "sources": {
-    "Design system 1": {
-      "documentation": {
-        "to": "docs/src/vendor/docs-kit"
-      }
-    }
-  }
-}

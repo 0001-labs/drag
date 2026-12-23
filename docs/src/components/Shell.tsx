@@ -1,12 +1,12 @@
-/** @jsxImportSource @0001-labs/docs-kit */
-import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
-import { assets } from '@0001-labs/docs-kit';
-import SourceLink from '@0001-labs/docs-kit/layout/SourceLink';
-import { docsTheme } from '@0001-labs/docs-kit/layout/docs-theme';
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
+import { type Ctx } from '@0001-labs/design-system-1/docs-kit/jsx-runtime';
+import { assets } from '@0001-labs/design-system-1/docs-kit';
+import SourceLink from '@0001-labs/design-system-1/docs-kit/layout/SourceLink';
+import { docsTheme } from '@0001-labs/design-system-1/docs-kit/layout/docs-theme.ts';
 
 const files = assets(import.meta.url, {
-  styles: ['../vendor/docs-kit/layout/docs.css', '../vendor/docs-kit/layout/docs-appearance.css', '../styles/site.css'],
-  scripts: ['../site.client.ts', '../vendor/docs-kit/layout/code.client.ts'],
+  styles: ['@0001-labs/design-system-1/docs-kit/layout/docs.css', '@0001-labs/design-system-1/docs-kit/layout/docs-appearance.css', '../styles/site.css'],
+  scripts: ['../site.client.ts', '@0001-labs/design-system-1/docs-kit/layout/code.client.ts'],
 });
 const licensedFonts = 'https://designsystem1.com/ds1/licensed/v1/fonts.css';
 const places = [['Examples', '/examples/'], ['Overview', '/overview/'], ['Install', '/start-here/install/'], ['API', '/api/sortable/'], ['Guides', '/guides/accessibility/']] as const;

@@ -1,4 +1,4 @@
-/** @jsxImportSource @0001-labs/docs-kit */
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
 import { examples } from '../../../examples/index';
 import Gallery from '../components/Gallery';
 import Play from '../components/Play';

@@ -1,6 +1,6 @@
-/** @jsxImportSource @0001-labs/docs-kit */
-import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
-import { raw } from '@0001-labs/docs-kit';
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
+import { type Ctx } from '@0001-labs/design-system-1/docs-kit/jsx-runtime';
+import { raw } from '@0001-labs/design-system-1/docs-kit';
 import Shell from '../components/Shell';
 import { guides, type Published } from '../published';
 

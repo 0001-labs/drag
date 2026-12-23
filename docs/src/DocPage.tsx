@@ -1,6 +1,6 @@
-/** @jsxImportSource @0001-labs/docs-kit */
-import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
-import type { DocRoute } from '@0001-labs/docs-kit/site';
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
+import { type Ctx } from '@0001-labs/design-system-1/docs-kit/jsx-runtime';
+import type { DocRoute } from '@0001-labs/design-system-1/docs-kit';
 import Shell from './components/Shell';
 
 export default function DocPage(ctx: Ctx) {

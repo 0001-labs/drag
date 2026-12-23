@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineSite } from '@0001-labs/docs-kit';
+import { defineSite } from '@0001-labs/design-system-1/docs-kit';
 import type { Plugin } from 'vite';
 import { examples, helpers } from '../examples/index';
 

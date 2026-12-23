@@ -323,7 +323,6 @@ DR tdoTKP run-lint lints the source with ESLint
 DR tduxFt run-typecheck type checks the source
 DR tdMWpy run-release releases a new npm version
 DR tdzDYe run-release:check type check, lint and ID check before a release
-DR tdhiDE run-sync:check checks the Sync 1 copies
 DR tdeyFK run-check runs every check
 DR pgroAq /api/element-adapter/ element adapter reference for native drag sources, drop targets and monitors
 DR pgKkCm /api/grid/ grid reference for moving, resizing or connecting things in whole squares

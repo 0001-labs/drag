@@ -1,5 +1,5 @@
-/** @jsxImportSource @0001-labs/docs-kit */
-import { type Ctx } from '@0001-labs/docs-kit/jsx-runtime';
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
+import { type Ctx } from '@0001-labs/design-system-1/docs-kit/jsx-runtime';
 import { behaviours, type Behaviour } from '../../../examples/behaviours';
 import { examples } from '../../../examples/index';
 import Gallery from '../components/Gallery';

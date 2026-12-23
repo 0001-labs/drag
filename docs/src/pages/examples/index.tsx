@@ -1,4 +1,4 @@
-/** @jsxImportSource @0001-labs/docs-kit */
+/** @jsxImportSource @0001-labs/design-system-1/docs-kit */
 import { behaviours } from '../../../../examples/behaviours';
 import { examples as everyExample, groups } from '../../../../examples/index';
 import Gallery from '../../components/Gallery';

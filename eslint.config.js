@@ -7,7 +7,6 @@ export default tseslint.config(
       'dist/**',
       'docs-dist/**',
       'node_modules/**',
-      'docs/src/vendor/**',
     ],
   },
   js.configs.recommended,
