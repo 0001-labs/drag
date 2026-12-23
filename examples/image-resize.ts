@@ -1,9 +1,9 @@
 import type { Cleanup } from '../src/types';
-import { one } from './kit/dom';
-import { clamp, createHand, scale } from './kit/hand';
+import { clamp, one, scale } from './kit/dom';
+import { createHand } from './kit/hand';
 import { picture } from './kit/pictures';
 
-export const markup = `
+export const markup = () => `
 <article>
   <h3>A small harbour</h3>
   <figure style="--w:360;--h:260">

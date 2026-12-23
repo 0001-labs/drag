@@ -1,9 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture } from '../src/grid';
 import type { Cleanup } from '../src/types';
-import { all, one, tell } from './kit/dom';
-import { clamp, named } from './kit/hand';
-
-type Spot = { x: number; y: number; w: number; h: number };
+import { all, clamp, one, tell } from './kit/dom';
+import { meets, named, put, spotOf, type Spot } from './kit/grid';
 
 const columns = 22, rows = 14;
 const kinds = { Sofa: [6, 3], Bed: [5, 6], Table: [4, 4], Desk: [5, 2], Chair: [2, 2], Plant: [1, 1] } as const;
@@ -12,7 +10,7 @@ const furnished: readonly (readonly [Kind, number, number])[] = [['Bed', 1, 1], 
 
 const piece = (kind: Kind, x: number, y: number) => `<div class="piece" data-kind="${kind}" tabindex="0" role="button" aria-label="${kind}" style="--x:${x};--y:${y};--w:${kinds[kind][0]};--h:${kinds[kind][1]}"><i></i></div>`;
 
-export const markup = `
+export const markup = () => `
 <div class="plan">
   <div class="room" style="--columns:${columns};--rows:${rows}">${furnished.map((args) => piece(...args)).join('')}</div>
   <div class="shelf">${(Object.keys(kinds) as Kind[]).map((kind) => `<button type="button" data-new="${kind}">${kind}</button>`).join('')}</div>
@@ -22,16 +20,8 @@ export function start(stage: HTMLElement): Cleanup {
   const room = one(stage, '.room');
   const grid = createGrid({ dragDistance: 3 });
   const unit = () => room.clientWidth / columns;
-  const spotOf = (piece: HTMLElement): Spot => {
-    const read = (name: string) => Number(piece.style.getPropertyValue(`--${name}`));
-    return { x: read('x'), y: read('y'), w: read('w'), h: read('h') };
-  };
-  const put = (piece: HTMLElement, spot: Spot) => { for (const [name, value] of Object.entries(spot)) piece.style.setProperty(`--${name}`, String(value)); };
   const isFree = (spot: Spot, piece?: HTMLElement) => spot.x >= 0 && spot.y >= 0 && spot.x + spot.w <= columns && spot.y + spot.h <= rows
-    && all(room, '.piece').every((other) => {
-      const { x, y, w, h } = spotOf(other);
-      return other === piece || spot.x >= x + w || x >= spot.x + spot.w || spot.y >= y + h || y >= spot.y + spot.h;
-    });
+    && all(room, '.piece').every((other) => other === piece || !meets(spot, spotOf(other)));
 
   const carry = (piece: HTMLElement, from: Spot, isNew = false): GridGesture => {
     const to = ({ moved, inside, input }: GridDrag): Spot => {
@@ -45,11 +35,12 @@ export function start(stage: HTMLElement): Cleanup {
         piece.setAttribute('data-held', '');
       },
       onMove: (drag) => {
-        put(piece, to(drag));
+        const spot = to(drag);
+        put(piece, spot);
         const isLeaving = !drag.inside && drag.input !== 'keyboard';
         if (piece.hasAttribute('data-leaving') !== isLeaving) tell(stage, isLeaving ? 'remove' : 'square');
         piece.toggleAttribute('data-leaving', isLeaving);
-        piece.toggleAttribute('data-clash', !isFree(to(drag), piece));
+        piece.toggleAttribute('data-clash', !isFree(spot, piece));
       },
       onDrop: (drag) => {
         finish();

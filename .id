@@ -416,6 +416,8 @@ DR opPrDs SortableOptions.tryDrop
 DR fnuyre SortableController.retry
 DR moygHC scripts-measure times Drag before and after a change and compares its bundle sizes
 DR tdgFiw run-measure measures speed and bundle size against an earlier commit
+DR moZNpE examples-kit-order example helper for reordering items within and between lists
+DR momqTG examples-kit-grid example helpers for grid positions, collisions and gesture names
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx

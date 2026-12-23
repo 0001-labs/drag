@@ -1,11 +1,11 @@
 import type { Cleanup } from '../src/types';
-import { all, one, slide } from './kit/dom';
-import { clamp, createHand, scale } from './kit/hand';
+import { all, clamp, one, scale, slide } from './kit/dom';
+import { createHand } from './kit/hand';
 import { picture } from './kit/pictures';
 
 const mail = [['Ida', 'The crane is back'], ['Library', 'Two books are waiting'], ['Osk', 'Are we still on for soup?'], ['Port', 'Berth 7 is yours'], ['Mum', 'Look at the dog']];
 
-export const markup = `
+export const markup = () => `
 <div class="phones">
   <div class="phone">
     <h3>Today</h3>

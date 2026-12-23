@@ -1,18 +1,19 @@
 import type { Cleanup } from '../src/types';
-import { all, one, slide } from './kit/dom';
-import { createHand, scale } from './kit/hand';
+import { all, one, scale, slide } from './kit/dom';
+import { createHand } from './kit/hand';
 import { createMarquee } from './kit/marquee';
 import { picture, sceneNames } from './kit/pictures';
 
-const frames = Array.from({ length: 24 }, (_, index) => ({ number: index + 1, scene: sceneNames[(index * 3 + Math.floor(index / 8)) % sceneNames.length], zoom: 1.25 + (index % 4) * 0.3, x: (index % 3) * 9 - 9, y: (index % 5) * 5 - 10 }));
-
-export const markup = `
+export const markup = () => {
+  const frames = Array.from({ length: 24 }, (_, index) => ({ number: index + 1, scene: sceneNames[(index * 3 + Math.floor(index / 8)) % sceneNames.length], zoom: 1.25 + (index % 4) * 0.3, x: (index % 3) * 9 - 9, y: (index % 5) * 5 - 10 }));
+  return `
 <div class="desk">
   <div class="contact" role="group" aria-label="Contact sheet">${frames.map(({ number, scene, zoom, x, y }) => `<div class="shot" tabindex="0" role="checkbox" aria-checked="false" aria-label="Frame ${number}" style="--zoom:${zoom};--dx:${x}%;--dy:${y}%"><span>${picture(scene)}</span><small>${number}</small></div>`).join('')}</div>
   <div class="tray"><h3>To print</h3><div class="picked"></div><p></p></div>
   <span class="pile" hidden></span>
 </div>
 <span class="lasso" hidden></span>`;
+};
 
 export function start(stage: HTMLElement): Cleanup {
   const hand = createHand(stage, { touchHold: 250 });

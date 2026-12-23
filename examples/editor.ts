@@ -1,7 +1,7 @@
 import { createSortable, type SortableResult } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { all, members, one, place, slide, tell } from './kit/dom';
-import { createHand, scale, type Value } from './kit/hand';
+import { all, members, one, place, scale, slide, tell } from './kit/dom';
+import { createHand, spacing, type Value } from './kit/hand';
 import { createMarquee } from './kit/marquee';
 import { picture } from './kit/pictures';
 
@@ -20,7 +20,7 @@ const figure = (id: string, number: string, label: string) => block(id, 'figure'
 const section = (name: string, look: string, style: string, ...columns: string[]) =>
   `<section data-id="${name}" data-look="${look}" style="${style}"><h5>${name}</h5><div class="row">${columns.map((blocks) => `<div class="column" style="--gap:20">${blocks}</div>`).join('')}</div></section>`;
 
-export const markup = `
+export const markup = () => `
 <div class="app" tabindex="-1" style="--nav:180">
   <header>
     <span class="group"><button type="button" data-do="nav" aria-pressed="true">Layers</button><button type="button" data-do="names" aria-pressed="false">Names</button></span>
@@ -322,10 +322,6 @@ export function start(stage: HTMLElement): Cleanup {
     for (const { element, release } of handles) { release(); element.remove(); }
     handles = [];
     let count = 0;
-    const spacing = (element: HTMLElement, name: string, label: string, axis: 'x' | 'y', rest: Partial<Value> = {}): Omit<Value, 'handle'> => ({
-      does: 'spacer', label, axis, step: 20, leap: 40, max: 160, reset: read(element, name),
-      get: () => read(element, name), show: (value) => element.style.setProperty(name, String(value)), ...rest,
-    });
     for (const element of members(sheet)) {
       const name = element.dataset.id!, row = one(element, '.row'), columns = columnsOf(row), peers = `padding-${name}`;
       const outer = () => element.getBoundingClientRect(), inner = () => row.getBoundingClientRect();

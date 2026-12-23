@@ -1,9 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture, type GridPoint } from '../src/grid';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
-import { clamp, named, scale } from './kit/hand';
-
-type Box = { x: number; y: number; w: number; h: number };
+import { all, clamp, one, scale } from './kit/dom';
+import { named, put as position, spotOf as boxOf, type Spot as Box } from './kit/grid';
 
 const columns = 30, rows = 20;
 const boxes: readonly (readonly [string, number, number, number, number])[] = [
@@ -11,7 +9,7 @@ const boxes: readonly (readonly [string, number, number, number, number])[] = [
 ];
 const joined = [['Rain', 'Roof'], ['Roof', 'Barrel'], ['Barrel', 'Garden'], ['Garden', 'Kitchen'], ['Kitchen', 'Soup']] as const;
 
-export const markup = `
+export const markup = () => `
 <div class="scroll"><div class="sheet" style="--columns:${columns};--rows:${rows}">
   <svg aria-hidden="true"><defs><marker id="diagram-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs><path class="joins" marker-end="none"/><g></g><path class="draft"/></svg>
   ${boxes.map(([name, x, y, w, h]) => `<div class="box" data-id="${name}" tabindex="0" role="button" aria-label="${name}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><span>${name}</span><button class="dot" type="button" aria-label="Join ${name} to another box"></button><i class="corner"></i></div>`).join('')}
@@ -26,12 +24,8 @@ export function start(stage: HTMLElement): Cleanup {
   const spare = () => Math.max(0, Math.floor((stage.clientWidth / unit() - columns) / 2) - 1);
   const grid = createGrid({ dragDistance: 3 });
 
-  const boxOf = (node: HTMLElement): Box => {
-    const read = (name: string) => Number(node.style.getPropertyValue(`--${name}`));
-    return { x: read('x'), y: read('y'), w: read('w'), h: read('h') };
-  };
   const put = (node: HTMLElement, box: Partial<Box>) => {
-    for (const [name, value] of Object.entries(box)) node.style.setProperty(`--${name}`, String(value));
+    position(node, box);
     draw();
   };
   const at = ({ x, y }: GridPoint) => `${x * 20} ${y * 20}`;

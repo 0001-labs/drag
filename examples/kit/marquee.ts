@@ -1,4 +1,5 @@
-import { scale, type Grip } from './hand';
+import { scale } from './dom';
+import type { Grip } from './hand';
 
 export type Marquee = {
   stage: HTMLElement;

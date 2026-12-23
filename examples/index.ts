@@ -81,6 +81,6 @@ export const groups: readonly Group[] = [
   },
 ];
 
-export const helpers = ['hand', 'linked', 'marquee', 'dom'] as const;
+export const helpers = ['hand', 'linked', 'marquee', 'dom', 'grid', 'order'] as const;
 
 export const examples: readonly Example[] = groups.flatMap((group) => group.examples);

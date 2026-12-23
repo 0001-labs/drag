@@ -1,11 +1,11 @@
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
-import { createHand, scale } from './kit/hand';
+import { all, one, scale } from './kit/dom';
+import { createHand } from './kit/hand';
 
 const folders = ['inbox 12', 'drafts 1', 'sent', 'harbour', 'archive', 'spam'];
 const mails = [['Ida', 'the crane is back'], ['Osk', 'invoice, second try'], ['Port', 'berth 7 is yours'], ['Mum', 'photo of the dog'], ['Ida', 're: rope'], ['Post', 'parcel at the kiosk']];
 
-export const markup = `
+export const markup = () => `
 <div class="window" style="--folders:120;--mails:180;--log:80">
   <ul class="folders">${folders.map((name, index) => `<li${index ? '' : ' aria-current="true"'}>${name}</li>`).join('')}</ul>
   <i class="divider" data-pane="folders"></i>

@@ -8,7 +8,7 @@ const tiles = [
   ['Door', '<b>Shut</b><span>Front door</span>', ''], ['Post', '<b>2</b><span>Parcels</span>', ''], ['Lamps', '<b>3 of 9</b><span>Lamps</span>', 'wide'],
 ] as const;
 
-export const markup = `
+export const markup = () => `
 <div class="modes" role="group" aria-label="When a tile is dropped"><button type="button" aria-pressed="true">Push</button><button type="button" aria-pressed="false">Swap</button></div>
 <div class="tiles">${tiles.map(([name, html, look]) => `<div class="tile ${look}" data-id="${name}" tabindex="0" role="group" aria-label="${name}, use the arrows to move">${html}</div>`).join('')}</div>`;
 

@@ -1,12 +1,12 @@
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
-import { clamp, createHand, scale } from './kit/hand';
+import { all, clamp, one, scale } from './kit/dom';
+import { createHand } from './kit/hand';
 import { picture } from './kit/pictures';
 
 const sides = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
 const shapes = { Free: 0, '1:1': 1, '4:5': 0.8, '16:9': 16 / 9 } as const;
 
-export const markup = `
+export const markup = () => `
 <div class="bench">
   <div class="photo">
     ${picture('moon', 'The moon over blue hills')}

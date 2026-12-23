@@ -5,7 +5,7 @@ import { createHand } from './kit/hand';
 const knobs = [['Pitch', 38], ['Shape', 20], ['Wobble', 64], ['Dust', 12]] as const;
 const faders = [['Low', 70], ['Middle', 45], ['High', 82]] as const;
 
-export const markup = `
+export const markup = () => `
 <div class="panel">
   <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
   <div class="knobs">${knobs.map(([name, value]) => `<div><i class="knob" data-name="${name}" style="--v:${value}"></i><span>${name}</span></div>`).join('')}</div>
@@ -20,10 +20,11 @@ export function start(stage: HTMLElement): Cleanup {
 
   const draw = () => {
     const turns = 1 + get('Pitch') / 8, square = 1 + get('Shape') / 8, wobble = get('Wobble') / 100, dust = get('Dust') / 100;
+    const low = 0.25 + get('Low') / 200, middle = get('Middle') / 500, high = get('High') / 700;
     const points = Array.from({ length: 401 }, (_, x) => {
       const at = (x / 400) * Math.PI * 2;
       const wave = Math.tanh(Math.sin(at * turns) * square) / Math.tanh(square);
-      const mixed = wave * (0.25 + get('Low') / 200) + Math.sin(at * turns * 2) * get('Middle') / 500 + Math.sin(at * turns * 5) * get('High') / 700;
+      const mixed = wave * low + Math.sin(at * turns * 2) * middle + Math.sin(at * turns * 5) * high;
       return `${x} ${(50 + mixed * 42 * (1 - wobble * 0.7 * (1 + Math.sin(at * 2)) / 2) + Math.sin(x * 12.9898) * dust * 14).toFixed(1)}`;
     });
     path.setAttribute('d', `M${points.join('L')}`);

@@ -1,7 +1,7 @@
 import { createGrid, type GridDrag, type GridGesture } from '../src/grid';
 import type { Cleanup } from '../src/types';
-import { all, one } from './kit/dom';
-import { clamp, named } from './kit/hand';
+import { all, clamp, one } from './kit/dom';
+import { named } from './kit/grid';
 
 type Plan = { day: number; from: number; long: number };
 
@@ -11,7 +11,7 @@ const plans: readonly (readonly [string, string, number, number, number])[] = [
 ];
 const plan = (name: string, colour: string, day: number, from: number, long: number) => `<div class="plan" data-colour="${colour}" tabindex="0" role="button" aria-label="${name}" style="--day:${day};--from:${from};--long:${long}"><b>${name}</b><time></time><i></i></div>`;
 
-export const markup = `
+export const markup = () => `
 <div class="week" style="--quarters:${quarters}">
   <div class="days">${days.map((day, index) => `<p>${day} ${index + 3}</p>`).join('')}</div>
   <div class="hours">${Array.from({ length: hours }, (_, index) => `<span>${first + index}</span>`).join('')}</div>

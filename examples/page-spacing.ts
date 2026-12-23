@@ -1,11 +1,11 @@
 import type { Cleanup } from '../src/types';
-import { all, hint, one } from './kit/dom';
-import { createHand, scale } from './kit/hand';
+import { all, hint, one, scale } from './kit/dom';
+import { createHand, spacing } from './kit/hand';
 import { picture } from './kit/pictures';
 
 const gap = (name: string, value: number, axis = 'y') => `<span class="gap" data-axis="${axis}" data-gap="${name}" style="--v:${value}"></span>`;
 
-export const markup = `
+export const markup = () => `
 <div class="page" style="--top:60;--side:80">
   <span class="gap edge" data-axis="y" data-edge="top"></span>
   <span class="gap edge" data-axis="x" data-edge="side"></span>
@@ -29,29 +29,17 @@ export function start(stage: HTMLElement): Cleanup {
 
   for (const gap of all(stage, '[data-gap]')) {
     const axis = gap.dataset.axis === 'x' ? 'x' : 'y';
-    const first = Number(gap.style.getPropertyValue('--v'));
-    hand.value({
-      does: 'spacer',
-      handle: gap, label: gap.dataset.gap!, axis, step: 20, leap: 40, reset: first,
-      max: axis === 'x' ? 240 : 160,
-      gain: axis === 'x' ? 2 : 1,
-      get: () => Number(gap.style.getPropertyValue('--v')),
-      show: (value) => gap.style.setProperty('--v', String(value)),
-    });
+    hand.value({ handle: gap, ...spacing(gap, '--v', gap.dataset.gap!, axis, axis === 'x' ? { max: 240, gain: 2 } : {}) });
   }
 
   for (const edge of all(stage, '[data-edge]')) {
-    const name = edge.dataset.edge === 'top' ? '--top' : '--side';
-    const first = Number(page.style.getPropertyValue(name));
-    hand.value({
-      does: 'spacer',
-      handle: edge, axis: edge.dataset.axis === 'x' ? 'x' : 'y', step: 20, leap: 40, reset: first,
-      label: name === '--top' ? 'Space above and below the page' : 'Space at the sides of the page',
-      gain: edge.dataset.edge === 'end' ? -1 : 1,
-      max: () => name === '--top' ? 160 : Math.floor((page.clientWidth / scale() - 260) / 40) * 20,
-      get: () => Number(page.style.getPropertyValue(name)),
-      show: (value) => page.style.setProperty(name, String(value)),
-    });
+    const gap = edge.dataset.edge === 'top'
+      ? spacing(page, '--top', 'Space above and below the page', 'y')
+      : spacing(page, '--side', 'Space at the sides of the page', 'x', {
+          gain: edge.dataset.edge === 'end' ? -1 : 1,
+          max: () => Math.floor((page.clientWidth / scale() - 260) / 40) * 20,
+        });
+    hand.value({ handle: edge, ...gap });
   }
 
   hint(stage, one(stage, '[data-gap="Headline to lead"]'));

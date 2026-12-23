@@ -1,7 +1,7 @@
-import { createGrid, type GridDrag, type GridGesture, type GridOptions, type GridPress } from '../../src/grid';
+import { createGrid, type GridDrag, type GridOptions, type GridPress } from '../../src/grid';
 import type { Cleanup } from '../../src/types';
 import type { BehaviourKey } from '../behaviours';
-import { tell } from './dom';
+import { clamp, scale, tell } from './dom';
 
 export type Keys = { shift: boolean; alt: boolean };
 
@@ -39,15 +39,10 @@ export type Hand = {
   destroy: Cleanup;
 };
 
-export const scale = (): number => Number(getComputedStyle(document.documentElement).getPropertyValue('--ds-sf')) || 1;
-
-export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max));
-
-export const named = (stage: HTMLElement, does: BehaviourKey, gesture: GridGesture): GridGesture => ({
-  ...gesture,
-  onStart: (drag) => { tell(stage, does); gesture.onStart?.(drag); },
-  onDrop: (drag) => { gesture.onDrop?.(drag); tell(stage, null); },
-  onCancel: (drag) => { gesture.onCancel?.(drag); tell(stage, null); },
+export const spacing = (element: HTMLElement, name: string, label: string, axis: 'x' | 'y', rest: Partial<Pick<Value, 'does' | 'gain' | 'max'>> = {}): Omit<Value, 'handle'> => ({
+  does: 'spacer', label, axis, step: 20, leap: 40, max: 160, reset: Number(element.style.getPropertyValue(name)),
+  get: () => Number(element.style.getPropertyValue(name)),
+  show: (value) => element.style.setProperty(name, String(value)), ...rest,
 });
 
 export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand {

@@ -1,7 +1,7 @@
 import { probe, problem, watch } from './common';
 import '../../docs/src/styles/stage.css';
 
-type Example = { markup: string; start: (stage: HTMLElement) => () => void };
+type Example = { markup: () => string; start: (stage: HTMLElement) => () => void };
 
 watch(
   () => [...document.querySelectorAll<HTMLElement>('.stage [data-id]:not(.folder, .bundle)')].filter((item) => !item.closest('[data-drag-overlay]') && !/-\d+$/.test(item.dataset.id!)).map((item) => item.dataset.id).sort().join(),
@@ -14,10 +14,10 @@ export function show(examples: Record<string, Example>): void {
   if (!example) throw new Error(`There is no example called ${slug}`);
   const stage = document.createElement('section');
   stage.className = `stage ex-${slug}`;
-  stage.innerHTML = example.markup;
+  stage.innerHTML = example.markup();
   document.querySelector('main')!.append(stage);
   example.start(stage)();
-  stage.innerHTML = example.markup;
+  stage.innerHTML = example.markup();
   example.start(stage);
   new MutationObserver(() => {
     if (document.documentElement.hasAttribute('data-drag-grid')) return;

@@ -4,7 +4,7 @@ import { all, one, tell } from './kit/dom';
 
 const lines = [['Rye bread', 32], ['Six eggs', 24], ['Butter', 28], ['Two lemons', 9], ['Matches', 5]] as const;
 
-export const markup = `
+export const markup = () => `
 <div class="receipt">
   <h3>Kiosk by the pier</h3>
   <drag-list aria-label="Shopping">

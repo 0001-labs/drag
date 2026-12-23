@@ -1,19 +1,18 @@
-import { all } from './dom';
-import type { Hand } from './hand';
+import { all, scale } from './dom';
+import { spacing, type Hand } from './hand';
 
-export type Link = { label: string; axis?: 'x' | 'y'; max?: number | (() => number); gain?: number };
-
-export function linkGaps(hand: Hand, root: HTMLElement, links: Record<string, Link>): void {
-  for (const [name, { label, axis = 'y', max = 160, gain = 1 }] of Object.entries(links)) {
-    const property = `--${name}`;
-    const first = Number(root.style.getPropertyValue(property));
+export function linkGaps(hand: Hand, root: HTMLElement, labels: Record<string, string>, minWidth: number): void {
+  for (const [name, label] of Object.entries(labels)) {
     const handles = all(root, `[data-gap="${name}"]`);
+    const columns = name === 'columns';
+    const gap = spacing(root, `--${name}`, label, columns ? 'x' : 'y', columns ? {
+      gain: 2, max: () => Math.floor((root.clientWidth / scale() - minWidth) / 40) * 20,
+    } : {});
     for (const handle of handles) {
       hand.value({
-        does: 'linked', handle, label, axis, max, gain, step: 20, leap: 40, reset: first,
-        get: () => Number(root.style.getPropertyValue(property)),
+        ...gap, does: 'linked', handle,
         show: (value, done) => {
-          root.style.setProperty(property, String(value));
+          gap.show(value, done);
           for (const other of handles) {
             other.toggleAttribute('data-shown', !done);
             other.dataset.value = String(Math.round(value));

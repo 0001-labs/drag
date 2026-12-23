@@ -1,11 +1,11 @@
-import { createSortable } from '../src/sortable';
 import type { Cleanup } from '../src/types';
-import { members, one, place, tell } from './kit/dom';
+import { members, one } from './kit/dom';
+import { order } from './kit/order';
 
 const tools = ['Bold', 'Italic', 'Larger', 'Marker', 'Underline', 'Capitals', 'Centre', 'Typewriter'];
 const tool = (name: string) => `<button type="button" data-id="${name}">${name}</button>`;
 
-export const markup = `
+export const markup = () => `
 <div class="writer">
   <div class="bar" role="toolbar" aria-label="Toolbar">${tools.slice(0, 4).map(tool).join('')}</div>
   <p class="sample">Dear landlord, about the piano.</p>
@@ -25,20 +25,7 @@ export function start(stage: HTMLElement): Cleanup {
     } else button.setAttribute('aria-pressed', String(sample.classList.contains(name.toLowerCase())));
   };
 
-  const sortable = createSortable({
-    onDragStart: () => tell(stage, 'room'),
-    onDragEnd: ({ draggableId, destination, reason }) => {
-      tell(stage, null);
-      if (reason !== 'DROP' || !destination) return;
-      place(buttons.get(draggableId)!, destination.droppableId === 'bar' ? bar : tray, destination.index);
-      settle();
-    },
-  });
-  sortable.container({ element: bar, id: 'bar', axis: 'horizontal', label: 'Toolbar' });
-  sortable.container({ element: tray, id: 'tray', axis: 'horizontal', label: 'Tray', still: true });
-
   for (const [id, element] of buttons) {
-    sortable.item({ element, id, label: id });
     element.addEventListener('click', () => {
       if (element.parentElement === bar) sample.classList.toggle(id.toLowerCase());
       else bar.append(element);
@@ -46,6 +33,8 @@ export function start(stage: HTMLElement): Cleanup {
     });
   }
 
-  settle();
-  return sortable.destroy;
+  return order(stage, [
+    { element: bar, id: 'bar', axis: 'horizontal' },
+    { element: tray, id: 'tray', axis: 'horizontal', still: true },
+  ], settle);
 }

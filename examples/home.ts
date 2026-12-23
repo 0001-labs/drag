@@ -5,7 +5,7 @@ import { all, members, one, place, tell } from './kit/dom';
 const row = ([name, count]: readonly [string, number]) => `<li data-id="${name}"><p><span>${name}</span><small>${count}</small></p></li>`;
 const folder = (name: string, rows: string) => `<li class="folder" data-id="${name}"><p><span>${name}</span><small></small></p><ul>${rows}</ul></li>`;
 
-export const markup = `
+export const markup = () => `
 <ul class="lists" aria-label="Lists">
   ${([['Groceries', 9], ['Books to lend', 4]] as const).map(row).join('')}
   ${folder('Summer house', ([['Paint', 6], ['Tools to buy', 3]] as const).map(row).join(''))}

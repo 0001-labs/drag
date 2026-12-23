@@ -1,8 +1,8 @@
 import type { GridDrag } from '../src/grid';
 import type { Cleanup } from '../src/types';
 import type { BehaviourKey } from './behaviours';
-import { all, one } from './kit/dom';
-import { clamp, createHand, scale } from './kit/hand';
+import { all, clamp, one, scale } from './kit/dom';
+import { createHand } from './kit/hand';
 
 type Layer = { x: number; y: number; s: number; r: number };
 
@@ -14,7 +14,7 @@ const layers: readonly (readonly [string, string, string, number, number, number
   ['Date', 'date', 'Every full moon<br>The old pier, 22:00', 640, 410, 1, 0],
 ];
 
-export const markup = `
+export const markup = () => `
 <div class="poster">
   ${layers.map(([name, look, html, x, y, s, r]) => `<div class="layer ${look}" tabindex="0" role="group" aria-label="${name}" style="--x:${x};--y:${y};--s:${s};--r:${r}">${html}</div>`).join('')}
   <i class="guide" data-axis="x" hidden></i><i class="guide" data-axis="y" hidden></i>

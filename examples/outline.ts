@@ -12,7 +12,7 @@ const book: readonly Chapter[] = [
 
 const chapter = ([title, inside = []]: Chapter): string => `<li data-id="${title}"><p><b></b> <span>${title}</span></p><ol aria-label="Inside ${title}">${inside.map(chapter).join('')}</ol></li>`;
 
-export const markup = `<div class="book"><h3>Contents</h3><ol class="top" aria-label="Contents">${book.map(chapter).join('')}</ol></div>`;
+export const markup = () => `<div class="book"><h3>Contents</h3><ol class="top" aria-label="Contents">${book.map(chapter).join('')}</ol></div>`;
 
 export function start(stage: HTMLElement): Cleanup {
   const top = one(stage, '.top');

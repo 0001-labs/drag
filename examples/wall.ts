@@ -1,10 +1,8 @@
 import { createGrid, type GridDrag, type GridGesture } from '../src/grid';
 import type { Cleanup } from '../src/types';
-import { all, one, slide } from './kit/dom';
-import { clamp, named } from './kit/hand';
+import { all, clamp, one, slide } from './kit/dom';
+import { meets, named, put, spotOf, type Spot } from './kit/grid';
 import { picture, type Scene } from './kit/pictures';
-
-type Spot = { x: number; y: number; w: number; h: number };
 
 const columns = 16, rows = 9;
 const hung: readonly (readonly [Scene | 'note' | 'colour', string, number, number, number, number])[] = [
@@ -13,13 +11,11 @@ const hung: readonly (readonly [Scene | 'note' | 'colour', string, number, numbe
 ];
 const inside = { note: '<p>Hang the loud ones low.</p>', colour: '<p>#99ff73</p>' };
 
-export const markup = `
+export const markup = () => `
 <div class="wall" style="--columns:${columns};--rows:${rows}">
   <span class="landing" hidden></span>
   ${hung.map(([kind, name, x, y, w, h]) => `<div class="piece" data-id="${name}" data-kind="${kind}" tabindex="0" role="button" aria-label="${name}" style="--x:${x};--y:${y};--w:${w};--h:${h}">${kind === 'note' || kind === 'colour' ? inside[kind] : picture(kind)}</div>`).join('')}
 </div>`;
-
-const meets = (a: Spot, b: Spot) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 function pushDown(spots: ReadonlyMap<HTMLElement, Spot>, held: HTMLElement, spot: Spot): Map<HTMLElement, Spot> {
   const placed = new Map([[held, spot]]);
@@ -38,13 +34,12 @@ export function start(stage: HTMLElement): Cleanup {
   const wall = one(stage, '.wall');
   const landing = one(stage, '.landing');
   const pieces = all(stage, '.piece');
-  const read = (piece: HTMLElement, name: string) => Number(piece.style.getPropertyValue(`--${name}`));
-  const put = (piece: HTMLElement, spot: Spot) => { for (const [name, value] of Object.entries(spot)) piece.style.setProperty(`--${name}`, String(value)); };
-  let spots = new Map(pieces.map((piece) => [piece, { x: read(piece, 'x'), y: read(piece, 'y'), w: read(piece, 'w'), h: read(piece, 'h') }]));
+  let spots = new Map(pieces.map((piece) => [piece, spotOf(piece)]));
 
   const grid = createGrid();
   const carry = (piece: HTMLElement): GridGesture => {
     const from = spots.get(piece)!;
+    put(landing, from);
     let next = spots;
     const finish = (kept: boolean) => {
       if (kept) spots = next;
@@ -66,9 +61,10 @@ export function start(stage: HTMLElement): Cleanup {
         const unit = wall.clientWidth / columns, spot = to(drag);
         const free = drag.input === 'keyboard' ? { x: spot.x - from.x, y: spot.y - from.y } : { x: drag.point.x - drag.origin.x, y: drag.point.y - drag.origin.y };
         piece.style.translate = `${free.x * unit}px ${free.y * unit}px`;
-        const tried = pushDown(spots, piece, spot);
         const was = next.get(piece)!;
-        if (!fits(tried) || (was.x === spot.x && was.y === spot.y)) return;
+        if (was.x === spot.x && was.y === spot.y) return;
+        const tried = pushDown(spots, piece, spot);
+        if (!fits(tried)) return;
         next = tried;
         put(landing, spot);
         slide(pieces.filter((other) => other !== piece), () => { for (const [other, place] of next) if (other !== piece) put(other, place); });
@@ -84,16 +80,13 @@ export function start(stage: HTMLElement): Cleanup {
     unit: () => wall.clientWidth / columns,
     press: ({ target }) => {
       const piece = target?.closest<HTMLElement>('.piece');
-      if (!piece) return null;
-      put(landing, spots.get(piece)!);
-      return named(stage, 'push', carry(piece));
+      return piece ? named(stage, 'push', carry(piece)) : null;
     },
   });
   for (const piece of pieces) piece.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || grid.isDragging()) return;
     event.preventDefault();
     event.stopPropagation();
-    put(landing, spots.get(piece)!);
     grid.keyboard({ surface: wall, from: spots.get(piece)!, gesture: named(stage, 'push', carry(piece)) });
   });
 

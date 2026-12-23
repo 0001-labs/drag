@@ -1,5 +1,9 @@
 import type { BehaviourKey } from '../behaviours';
 
+export const scale = (): number => Number(getComputedStyle(document.documentElement).getPropertyValue('--ds-sf')) || 1;
+
+export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), Math.max(min, max));
+
 export function one<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
   const found = root.querySelector<T>(selector);
   if (!found) throw new Error(`The example has no ${selector}`);

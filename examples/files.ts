@@ -5,7 +5,7 @@ import { picture, type Scene } from './kit/pictures';
 
 const shelf: readonly (readonly [string, Scene | 'sheet', string])[] = [['dog.jpg', 'dunes', 'Picture'], ['ferry.jpg', 'harbour', 'Picture'], ['route.pdf', 'sheet', '2 pages'], ['costs.csv', 'sheet', '14 rows']];
 
-export const markup = `
+export const markup = () => `
 <div class="table">
   <div class="letter">
     <p>Dear Agnes,</p>

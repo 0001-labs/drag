@@ -1,6 +1,6 @@
 import type { Cleanup } from '../src/types';
-import { all, one, slide } from './kit/dom';
-import { clamp, createHand, scale } from './kit/hand';
+import { all, clamp, one, scale, slide } from './kit/dom';
+import { createHand } from './kit/hand';
 import { picture, type Scene } from './kit/pictures';
 
 type Clip = { start: number; length: number };
@@ -10,10 +10,10 @@ const clips: readonly (readonly [string, number, number, number, Scene | 'sound'
   ['Moon', 1, 3, 9, 'moon'], ['Stairs', 1, 24, 8, 'stairs'], ['Tower', 0, 9, 8, 'tower'], ['Harbour', 1, 34, 12, 'harbour'], ['Dunes', 0, 43, 11, 'dunes'],
   ['Footsteps', 2, 3, 27, 'sound'], ['Gulls', 2, 34, 20, 'sound'],
 ];
-const wave = `<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({ length: 100 }, (_, index) => { const tall = 2 + Math.abs(Math.sin(index * 1.7) * Math.cos(index * 0.31)) * 8; return `M${index * 2 + 1} ${10 - tall}V${10 + tall}`; }).join('')}" stroke="currentColor" stroke-width="1"/></svg>`;
-const clip = ([name, , start, length, kind]: (typeof clips)[number]) => `<div class="clip" data-id="${name}" data-kind="${kind === 'sound' ? 'sound' : 'picture'}" data-scene="${kind}" tabindex="0" role="group" aria-label="${name}" style="--start:${start};--length:${length}">${kind === 'sound' ? wave : ''}<span>${name}</span><i data-end="head"></i><i data-end="tail"></i></div>`;
-
-export const markup = `
+export const markup = () => {
+  const wave = `<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({ length: 100 }, (_, index) => { const tall = 2 + Math.abs(Math.sin(index * 1.7) * Math.cos(index * 0.31)) * 8; return `M${index * 2 + 1} ${10 - tall}V${10 + tall}`; }).join('')}" stroke="currentColor" stroke-width="1"/></svg>`;
+  const clip = ([name, , start, length, kind]: (typeof clips)[number]) => `<div class="clip" data-id="${name}" data-kind="${kind === 'sound' ? 'sound' : 'picture'}" data-scene="${kind}" tabindex="0" role="group" aria-label="${name}" style="--start:${start};--length:${length}">${kind === 'sound' ? wave : ''}<span>${name}</span><i data-end="head"></i><i data-end="tail"></i></div>`;
+  return `
 <div class="editor">
   <div class="screen">${clips.filter(([, , , , kind]) => kind !== 'sound').map(([, , , , kind]) => `<div data-shot="${kind}" hidden>${picture(kind as Scene)}</div>`).join('')}<output></output></div>
   <div class="time">
@@ -22,6 +22,7 @@ export const markup = `
     <i class="playhead" style="--at:12"></i>
   </div>
 </div>`;
+};
 
 export function start(stage: HTMLElement): Cleanup {
   const hand = createHand(stage);

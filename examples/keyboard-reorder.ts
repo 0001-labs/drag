@@ -4,7 +4,7 @@ import { all, one, tell } from './kit/dom';
 
 const choices = ['A window seat', 'No stairs', 'Close to a bus', 'Quiet at night'];
 
-export const markup = `
+export const markup = () => `
 <div class="form">
   <h3>What matters most?</h3>
   <drag-list aria-label="What matters most">
