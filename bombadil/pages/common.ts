@@ -181,11 +181,11 @@ function check(was: NonNullable<typeof lifted>): void {
 new MutationObserver(() => {
   const active = root.hasAttribute('data-drag-active');
   note(`active ${String(active)}`);
-  if (active && !lifted) {
+  if (active) {
     probe.drags++;
     probe.settled = false;
     const focused = document.activeElement;
-    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: handles(), focused, label: nameOf(focused), pressed: false, landing: false };
+    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: lifted?.handles ?? handles(), focused, label: nameOf(focused), pressed: false, landing: false };
     if (lifted.by === 'key') {
       const box = document.querySelector('[data-drag-overlay]')?.firstElementChild?.getBoundingClientRect();
       if (box && (box.right <= 0 || box.bottom <= 0 || box.left >= innerWidth || box.top >= innerHeight)) {
