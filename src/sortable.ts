@@ -658,12 +658,13 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     const itemScale = scaleOf(registration.element, liftBox);
     const scrollers = new Map<HTMLElement, Scroller>();
     const snapshots: ContainerSnapshot[] = [];
+    const membership = membersOf(registration.type);
     let sourceIndex = 0;
 
     for (const candidate of containers.values()) {
       if (candidate.type !== registration.type || !candidate.element.isConnected || candidate.element.ownerDocument !== document) continue;
       if (registration.element.contains(candidate.element)) continue;
-      const members = itemsOf(candidate);
+      const members = membership.get(candidate) ?? [];
       const isHome = candidate === homeRegistration;
       const style = view.getComputedStyle(candidate.element);
       const vertical = candidate.axis === 'vertical';
@@ -1354,13 +1355,17 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
         displaced.set(element, { x: old.left - aligned.left, y: old.top - aligned.top });
         current.committed.boxes.set(element, { left: next.left, top: next.top, width: next.width, height: next.height });
       }
+      const slides: Array<[HTMLElement, Point, string]> = [];
       for (const [element, from] of reducedMotion ? [] : displaced) {
         let holder = element.parentElement;
         while (holder && !displaced.has(holder)) holder = holder.parentElement;
         const carried = holder ? displaced.get(holder)! : { x: 0, y: 0 };
         const x = from.x - carried.x, y = from.y - carried.y;
         if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) continue;
-        const animation = element.animate([{ translate: `${x}px ${y}px` }, { translate: (element.ownerDocument.defaultView ?? window).getComputedStyle(element).translate }], { duration: settings.outOfTheWay.duration, easing: settings.outOfTheWay.easing });
+        slides.push([element, { x, y }, (element.ownerDocument.defaultView ?? window).getComputedStyle(element).translate]);
+      }
+      for (const [element, { x, y }, translate] of slides) {
+        const animation = element.animate([{ translate: `${x}px ${y}px` }, { translate }], { duration: settings.outOfTheWay.duration, easing: settings.outOfTheWay.easing });
         if (!animation) continue;
         settling.add(animation);
         animation.addEventListener?.('finish', () => settling.delete(animation));
@@ -1493,8 +1498,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       view.requestAnimationFrame(() => {
         if (current.used || (session && session !== current)) return;
         const elements = [...committed.boxes.keys()].filter((element) => element.isConnected);
-        const now = scrollOffsets(elements);
-        for (const element of elements) reportDrop(current, element, committed.boxes.get(element)!, unscrolled(restingBox(element, current.shifts), committed.scrolled.get(element)!, now.get(element)!));
+        const now = scrollOffsets(elements), boxes = restingBoxes(current, elements);
+        for (const element of elements) reportDrop(current, element, committed.boxes.get(element)!, unscrolled(boxes.get(element)!, committed.scrolled.get(element)!, now.get(element)!));
       });
     }
     if (current.unwatch) view.requestAnimationFrame(current.unwatch);
@@ -1515,7 +1520,8 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   }
 
   function restingBoxes(current: Session, elements: HTMLElement[]): Map<HTMLElement, Box> {
-    return new Map(elements.map((element) => [element, restingBox(element, current.shifts)]));
+    const offsets = new Map<HTMLElement, Point>();
+    return new Map(elements.map((element) => [element, restingBox(element, current.shifts, offsets)]));
   }
 
   function watchUse(current: Session, view: Window): void {
@@ -1571,15 +1577,23 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
     return null;
   }
 
-  function itemsOf(registration: ContainerRegistration): ItemRegistration[] {
-    const members: ItemRegistration[] = [];
+  function membersOf(type: string): Map<ContainerRegistration, ItemRegistration[]> {
+    const members = new Map<ContainerRegistration, ItemRegistration[]>();
+    const holders = new Map<HTMLElement | null, ContainerRegistration | null>();
     for (const candidate of items.values()) {
-      if (candidate.type !== registration.type || !candidate.element.isConnected) continue;
-      if (closestContainer(candidate) === registration) members.push(candidate);
+      if (candidate.type !== type || !candidate.element.isConnected) continue;
+      const parent = candidate.element.parentElement;
+      let holder = holders.get(parent);
+      if (holder === undefined) holders.set(parent, holder = closestContainer(candidate));
+      if (!holder) continue;
+      const held = members.get(holder);
+      if (held) held.push(candidate);
+      else members.set(holder, [candidate]);
     }
-    return members.sort((a, b) =>
+    for (const held of members.values()) held.sort((a, b) =>
       a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
+    return members;
   }
 
   function startOf(current: Session): SortableStart {
@@ -1769,18 +1783,24 @@ function translateOf(value: string): Point {
   return { x: parsePixels(x), y: parsePixels(y) };
 }
 
-function restingBox(element: HTMLElement, shifts: Map<HTMLElement, { scale: number }>): Box {
+function restingBox(element: HTMLElement, shifts: Map<HTMLElement, { scale: number }>, offsets = new Map<HTMLElement, Point>()): Box {
   const box = measure(element);
   const view = element.ownerDocument.defaultView ?? window;
-  let left = box.left, top = box.top;
-  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+  const offsetTo = (node: HTMLElement | null): Point => {
+    if (!node) return { x: 0, y: 0 };
+    const known = offsets.get(node);
+    if (known) return known;
+    let offset = offsetTo(node.parentElement);
     const set = node.style.translate, drawn = view.getComputedStyle(node).translate;
-    if (set === drawn || (!set && drawn === 'none')) continue;
-    const target = translateOf(set), now = translateOf(drawn), scale = shifts.get(node)?.scale ?? 1;
-    left += (target.x - now.x) * scale;
-    top += (target.y - now.y) * scale;
-  }
-  return { ...box, left, top };
+    if (set !== drawn && (set || drawn !== 'none')) {
+      const target = translateOf(set), now = translateOf(drawn), scale = shifts.get(node)?.scale ?? 1;
+      offset = { x: offset.x + (target.x - now.x) * scale, y: offset.y + (target.y - now.y) * scale };
+    }
+    offsets.set(node, offset);
+    return offset;
+  };
+  const offset = offsetTo(element);
+  return { ...box, left: box.left + offset.x, top: box.top + offset.y };
 }
 
 function scrollOffsets(elements: HTMLElement[]): Map<HTMLElement, { x: number; y: number }> {
@@ -1907,13 +1927,58 @@ function standInFor(source: HTMLElement): NonNullable<Session['standIn']> {
   return { element, stage };
 }
 
+const logical = /(^|-)(block|inline)(-|$)|^(border|corner)-(start|end)-/;
+const plain = /^(a|b|button|code|div|em|h[1-6]|i|label|li|ol|p|section|small|span|strong|t[dhr]|time|ul)$/;
+
+type Pinned = { standard: string[] | null; repeats: boolean; customFrom: number };
+type Dressed = { element: Element; copy: Element; values: string[] };
+
+let known: Pick<Pinned, 'standard' | 'repeats'> | null = null;
+
+function pinnedFrom(style: CSSStyleDeclaration, document: Document): Pinned {
+  const all = Array.from(style), listed = all.filter((property) => !property.startsWith('--'));
+  if (listed.length <= 100) return { standard: null, repeats: false, customFrom: 0 };
+  if (!known) {
+    const names = new Set(listed), probe = document.createElement('i').style;
+    let repeats = true;
+    const standard = listed.filter((property) => {
+      if (logical.test(property)) return false;
+      probe.cssText = '';
+      probe.setProperty(property, 'inherit');
+      const parts = Array.from(probe);
+      if (parts.includes(property) || !parts.some((part) => names.has(part))) return true;
+      if (parts.every((part) => names.has(part))) return false;
+      repeats = false;
+      return true;
+    });
+    known = { standard, repeats };
+  }
+  const last = all.length > listed.length && all.slice(listed.length).every((property) => property.startsWith('--'));
+  return { ...known, customFrom: last ? listed.length : 0 };
+}
+
+function isPlain(element: Element): boolean {
+  return plain.test(element.localName) && element.namespaceURI === 'http://www.w3.org/1999/xhtml' && !element.shadowRoot && !element.hasAttribute('style') && !element.hasAttribute('is');
+}
+
+function redress(target: Element, element: Element, like: Dressed): HTMLElement | SVGElement {
+  const fresh = like.copy.cloneNode(false) as HTMLElement | SVGElement;
+  for (const name of like.element.getAttributeNames()) if (!element.hasAttribute(name)) fresh.removeAttribute(name);
+  for (const attribute of element.attributes) {
+    if (like.element.getAttribute(attribute.name) !== attribute.value) fresh.setAttributeNode(attribute.cloneNode() as Attr);
+  }
+  fresh.append(...target.childNodes);
+  target.replaceWith(fresh);
+  return fresh;
+}
+
 function cloneForPreview(source: HTMLElement): { clone: HTMLElement; scrolled: Array<[Element, number, number]> } {
   const clone = source.cloneNode(true) as HTMLElement;
   const view = source.ownerDocument.defaultView!;
   const scrolled: Array<[Element, number, number]> = [];
   const sourceStyle = view.getComputedStyle(source);
-  const listed = Array.from(sourceStyle).filter((property) => !property.startsWith('--'));
-  const standard = listed.length > 100 ? listed : null;
+  const { standard, repeats, customFrom } = pinnedFrom(sourceStyle, source.ownerDocument);
+  const alike = new Map<string, Dressed>();
   const inherited = new Map<string, string>();
   const paint = (from: HTMLCanvasElement, to: HTMLCanvasElement) => {
     try { to.getContext('2d')?.drawImage(from, 0, 0); } catch {}
@@ -1923,7 +1988,7 @@ function cloneForPreview(source: HTMLElement): { clone: HTMLElement; scrolled: A
     return !!content && content !== 'none' && content !== 'normal';
   };
   const copy = (element: Element, target: Element, drawn = false): void => {
-    const styled = target as HTMLElement | SVGElement;
+    let styled = target as HTMLElement | SVGElement;
     if (drawn) {
       if (element.scrollLeft || element.scrollTop) scrolled.push([target, element.scrollLeft, element.scrollTop]);
       if (element.localName === 'canvas') paint(element as HTMLCanvasElement, target as HTMLCanvasElement);
@@ -1941,15 +2006,27 @@ function cloneForPreview(source: HTMLElement): { clone: HTMLElement; scrolled: A
           styled.style.setProperty(property, value, 'important');
         }
       } else {
-        for (const property of standard) styled.style.setProperty(property, style.getPropertyValue(property), 'important');
+        const keys = repeats && isPlain(element) ? [`${element.localName} ${element.getAttribute('class')}`, element.localName] : [];
+        const like = alike.get(keys[0]) ?? alike.get(keys[1]);
+        const values = standard.map((property) => style.getPropertyValue(property));
+        if (like) target = styled = redress(target, element, like);
+        standard.forEach((property, index) => {
+          if (values[index] === like?.values[index]) return;
+          if (like) styled.style.removeProperty(property);
+          styled.style.setProperty(property, values[index], 'important');
+        });
+        let own = false;
         if (element.localName.includes('-') || !!element.shadowRoot || drawsPseudo(element, '::before') || drawsPseudo(element, '::after')) {
-          for (let index = 0; index < style.length; index++) {
+          for (let index = customFrom; index < style.length; index++) {
             const property = style[index];
             if (!property.startsWith('--')) continue;
             const value = style.getPropertyValue(property);
-            if (inherited.get(property) !== value) styled.style.setProperty(property, value, 'important');
+            if (inherited.get(property) === value) continue;
+            styled.style.setProperty(property, value, 'important');
+            own = true;
           }
         }
+        if (!own) for (const key of keys) if (!alike.has(key)) alike.set(key, { element, copy: styled, values });
       }
       styled.style.setProperty('pointer-events', 'none', 'important');
       target.removeAttribute('contenteditable');

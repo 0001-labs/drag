@@ -90,11 +90,12 @@ export class DragListElement extends HTMLElement {
     }
 
     const nextItems = reorder({ list: items, startIndex, finishIndex });
-    for (const item of nextItems) {
-      this.insertBefore(item, this.#liveRegion);
+    const moved = items[startIndex];
+    const together = items.every((item, index) => item.parentNode === this && item.nextElementSibling === (items[index + 1] ?? this.#liveRegion));
+    for (const item of together && moved ? [moved] : nextItems) {
+      this.insertBefore(item, together ? nextItems[finishIndex + 1] ?? this.#liveRegion : this.#liveRegion);
     }
 
-    const moved = items[startIndex];
     const position = finishIndex + 1;
     const count = items.length;
     const label = moved?.label ?? sourceValue;
