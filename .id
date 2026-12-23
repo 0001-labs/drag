@@ -415,6 +415,8 @@ DR betEkB behaviour-line insertion line, a line shows where it will go
 DR betHBm behaviour-keys keys, what a hand can do, the keyboard can do, and a screen reader says where it went
 DR opPrDs SortableOptions.tryDrop
 DR fnuyre SortableController.retry
+DR moygHC scripts-measure times Drag before and after a change and compares its bundle sizes
+DR tdgFiw run-measure measures speed and bundle size against an earlier commit
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx

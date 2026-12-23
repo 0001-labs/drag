@@ -4,7 +4,7 @@
 
 Ezo list: [`18PZXO`](https://ezo.gs/18PZXO) (Drag), where this project's documentation lives.
 
-Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the front page (`play/`). Call it Play, never playground. Product code: `DRAG`, as recorded in System. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
+Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the front page (`play/`). Call it Play, never playground. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
 
 ## System parts
 
@@ -18,11 +18,13 @@ System node: `drag`. Selected requirements: `documentation`, `sharing`, `ds1`, `
 
 Read `.id` first; call Drag's parts by their `DR` ID. Run `vp run check` (`vp run id` names the `system id allocate` or junction line) and `vp run build`, then `vp run bombadil` for the interaction fixtures.
 
+For speed run `vp run measure --before <commit>`; settle doubt with `--only rich --pairs 20`.
+
 Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
 **Release immediately.** Before pushing main, run `sha=$(git rev-parse HEAD)` and `git push origin "${sha}:refs/tags/ci/$sha"`. Wait for GitHub’s required `Test` check on that commit to pass, then `git push origin "${sha}:refs/heads/main"` and remove the temporary tag with `git push origin ":refs/tags/ci/$sha"`. Repeat for a release commit. Only `v*` tags publish to npm.
 
-Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release. Drag releases go to `latest`.
+Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release.
 
 ## One settle per drop
 

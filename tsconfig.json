@@ -27,6 +27,7 @@
     "eslint.config.js",
     "vite.config.ts",
     "play",
-    "examples"
+    "examples",
+    "scripts/measure-page.ts"
   ]
 }
