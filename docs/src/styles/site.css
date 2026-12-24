@@ -18,9 +18,8 @@
   display: flex;
   align-items: center;
   gap: var(--u) calc(2 * var(--u));
-  width: min(100% - 2 * var(--u), 68 * var(--u));
-  height: calc(3 * var(--u));
-  margin-inline: auto;
+  height: calc(2 * var(--u));
+  padding-inline: var(--u);
 }
 .site-brand { font-family: var(--ds-typeface-medium); }
 .site-header nav { display: flex; flex: 1; gap: var(--u); overflow-x: auto; scrollbar-width: none; }
