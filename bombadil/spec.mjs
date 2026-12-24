@@ -24,6 +24,8 @@ export const {
   drop_is_offered_only_over_targets,
   sticky_targets_stay,
   arrows_move_the_way_they_point,
+  a_carry_holds_the_page,
+  a_drag_selects_no_text,
   drag_leaves_no_trace,
   live_regions_are_heard,
   handles_are_named_and_described,

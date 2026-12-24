@@ -7,7 +7,7 @@ export { noUncaughtExceptions, noConsoleErrors } from '@antithesishq/bombadil/br
 const KEYS = [32, 13, 27, 9, 37, 38, 39, 40, 36, 35];
 export const PROBED = ['items_survive_a_drag', 'focus_returns_after_keyboard_drag', 'drop_moves_once', 'drop_lands_where_reported', 'announcement_matches_drop', 'a_drag_always_ends',
   'live_region_ready_before_it_speaks', 'key_repeat_is_ignored', 'every_key_is_answered', 'escape_stays_with_the_drag', 'context_menu_opens', 'release_click_is_swallowed',
-  'every_capture_ends', 'dragging_is_marked', 'modified_keys_pass_through', 'api_explains_itself', 'destroy_leaves_no_trace', 'keys_do_not_click', 'drop_is_offered_only_over_targets', 'sticky_targets_stay', 'arrows_move_the_way_they_point'];
+  'every_capture_ends', 'dragging_is_marked', 'modified_keys_pass_through', 'api_explains_itself', 'destroy_leaves_no_trace', 'keys_do_not_click', 'drop_is_offered_only_over_targets', 'sticky_targets_stay', 'arrows_move_the_way_they_point', 'a_carry_holds_the_page', 'a_drag_selects_no_text'];
 const NOTICES = /Transition was (aborted|skipped)/;
 
 const pointer = (window, target, type, x, y, init) => target.dispatchEvent(new window.PointerEvent(type, {

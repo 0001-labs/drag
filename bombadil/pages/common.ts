@@ -47,8 +47,12 @@ if (appearance === 'dark' || appearance === 'light') {
 }
 
 let lastInput: 'key' | 'pointer' = 'pointer';
-addEventListener('keydown', () => { lastInput = 'key'; }, true);
-addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
+let pressed = 0;
+let chosenAtPress = '';
+let atPress: { handles: string; focused: Element | null } | null = null;
+const press = () => { atPress = { handles: handles(), focused: document.activeElement }; };
+addEventListener('keydown', () => { lastInput = 'key'; press(); }, true);
+addEventListener('pointerdown', () => { lastInput = 'pointer'; pressed++; chosenAtPress = String(getSelection()); press(); }, true);
 
 const text = (element: Element | null) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 const outsideOverlay = (element: Element) => !element.closest('[data-drag-overlay]');
@@ -159,6 +163,9 @@ addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
   if (activeAtKey && event.key === 'Escape' && !event.defaultPrevented) problem('escape_stays_with_the_drag', 'Escape that cancelled a drag reached the page');
 });
+document.addEventListener('keydown', (event) => {
+  if (activeAtKey && lifted?.by === 'key' && ['Home', 'End', 'PageUp', 'PageDown'].includes(event.key) && !event.defaultPrevented) problem('a_carry_holds_the_page', `${event.key} during a keyboard carry scrolled the page`);
+});
 document.addEventListener('contextmenu', (event) => {
   if (event.defaultPrevented && !root.hasAttribute('data-drag-active')) problem('context_menu_opens', `a context menu request on ${(event.target as Element | null)?.localName ?? 'the page'} was blocked`);
 });
@@ -184,8 +191,8 @@ new MutationObserver(() => {
   if (active) {
     probe.drags++;
     probe.settled = false;
-    const focused = document.activeElement;
-    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: lifted?.handles ?? handles(), focused, label: nameOf(focused), pressed: false, landing: false };
+    const focused = lastInput === 'key' && atPress ? atPress.focused : document.activeElement;
+    lifted = { by: root.getAttribute('data-drag-active') === 'keyboard' ? 'key' : lastInput, handles: lifted?.handles ?? atPress?.handles ?? handles(), focused, label: nameOf(focused), pressed: false, landing: false };
     if (lifted.by === 'key') {
       const box = document.querySelector('[data-drag-overlay]')?.firstElementChild?.getBoundingClientRect();
       if (box && (box.right <= 0 || box.bottom <= 0 || box.left >= innerWidth || box.top >= innerHeight)) {
@@ -203,6 +210,20 @@ new MutationObserver(() => {
     }));
   }
 }).observe(root, { attributes: true, attributeFilter: ['data-drag-active'] });
+
+let dragPress = 0;
+new MutationObserver(() => {
+  if (root.hasAttribute('data-drag-active') || root.hasAttribute('data-drag-grid')) { dragPress ||= pressed; return; }
+  const presses = dragPress;
+  dragPress = 0;
+  if (lastInput === 'key') return;
+  setTimeout(() => {
+    if (presses !== pressed || document.activeElement?.matches('input, textarea')) return;
+    const selection = getSelection();
+    const chosen = selection?.toString() ?? '';
+    if (chosen && chosen !== chosenAtPress && !selection?.anchorNode?.parentElement?.closest('input, textarea, [contenteditable]')) problem('a_drag_selects_no_text', `letting go left "${chosen.slice(0, 40)}" selected`);
+  }, 60);
+}).observe(root, { attributes: true, attributeFilter: ['data-drag-active', 'data-drag-grid'] });
 
 export function liveText(): string {
   return [...document.querySelectorAll('[aria-live]')].map(text).filter(Boolean).join(' / ');

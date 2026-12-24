@@ -268,7 +268,7 @@ export function createGrid(options: GridOptions = {}): GridController {
       current.landed = current.landed < 0 ? (event.shiftKey ? count - 1 : 0) : (current.landed + (event.shiftKey ? count - 1 : 1)) % count;
       current.point = targets[current.landed];
       moveTo(current, 'move');
-    } else {
+    } else if (!scrollKeys.has(event.key)) {
       return;
     }
     event.preventDefault();
@@ -287,6 +287,11 @@ export function createGrid(options: GridOptions = {}): GridController {
       return;
     }
     if (pending || session) event.preventDefault();
+  }
+
+  function onSelectStart(event: Event): void {
+    const at = event.target instanceof Element ? event.target : (event.target as Node | null)?.parentElement;
+    if ((pending || session) && !at?.closest('input, textarea, [contenteditable]:not([contenteditable="false"])')) event.preventDefault();
   }
 
   function onBlur(): void {
@@ -327,6 +332,7 @@ export function createGrid(options: GridOptions = {}): GridController {
     window.addEventListener('pointermove', onPointerMove, true);
     window.addEventListener('pointerup', onPointerUp, true);
     window.addEventListener('pointercancel', onPointerCancel, true);
+    window.addEventListener('selectstart', onSelectStart, true);
     window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
     window.addEventListener('contextmenu', onContextMenu, true);
     window.addEventListener('keydown', onKeyDown, true);
@@ -339,6 +345,7 @@ export function createGrid(options: GridOptions = {}): GridController {
     window.removeEventListener('pointermove', onPointerMove, true);
     window.removeEventListener('pointerup', onPointerUp, true);
     window.removeEventListener('pointercancel', onPointerCancel, true);
+    window.removeEventListener('selectstart', onSelectStart, true);
     window.removeEventListener('touchmove', onTouchMove, true);
     window.removeEventListener('contextmenu', onContextMenu, true);
     window.removeEventListener('keydown', onKeyDown, true);
@@ -492,6 +499,7 @@ export function createGrid(options: GridOptions = {}): GridController {
   return { surface, source, keyboard, isDragging: () => !!session, cancel, destroy };
 }
 
+const scrollKeys = new Set(['Home', 'End', 'PageUp', 'PageDown']);
 const arrows = {
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },

@@ -495,7 +495,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       if (!event.repeat) void drop('DROP');
     } else if (event.key in arrows) {
       moveByKey(current, arrows[event.key as keyof typeof arrows]);
-    } else if (event.key !== 'Tab') {
+    } else if (event.key !== 'Tab' && !scrollKeys.has(event.key)) {
       return;
     }
     event.preventDefault();
@@ -1676,6 +1676,7 @@ function eventElement(target: EventTarget | null): Element | null {
 
 let instanceCount = 0;
 
+const scrollKeys = new Set(['Home', 'End', 'PageUp', 'PageDown']);
 const arrows = {
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },

@@ -21,6 +21,7 @@ const lists = new Map<string, HTMLElement>();
 const labels = new Map<string, string>();
 let captures = 0;
 let ends = 0;
+let combined = false;
 let sortable: SortableController | null = null;
 
 function itemElement(id: string): HTMLElement | null {
@@ -65,16 +66,17 @@ function verify(result: SortableResult): void {
 function start(): SortableController {
   const options: SortableOptions = {
     onBeforeCapture: () => { captures++; },
-    onDragStart: (start) => note(`start ${start.draggableId} ${start.mode}`),
+    onDragStart: (start) => { combined = false; note(`start ${start.draggableId} ${start.mode}`); },
     onDragEnd: (result) => {
       note(`end ${result.draggableId} ${result.reason} ${result.destination ? `${result.destination.droppableId}@${result.destination.index}` : 'none'}`);
       ends++;
+      combined = !!result.combine;
       if (!prepared) apply(result);
       verify(result);
     },
     onMovement: (movement) => {
       note(`move ${movement.phase} ${movement.element.dataset.id ?? ''} ${Math.round(movement.x)},${Math.round(movement.y)}`);
-      if (movement.phase === 'drop' && movement.element.checkVisibility() && performance.now() - resizedAt() > 1000) problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
+      if (movement.phase === 'drop' && !combined && movement.element.checkVisibility() && performance.now() - resizedAt() > 1000) problem('drop_moves_once', `${movement.element.textContent?.trim() ?? ''} moved ${Math.round(movement.x)},${Math.round(movement.y)} after the drop`);
     },
   };
   if (prepared) options.prepareDrop = (result) => { apply(result); return itemElement(result.draggableId); };
