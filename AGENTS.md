@@ -24,7 +24,7 @@ Verify docs edits on https://dr.0001.dev, including Play and its assets.
 
 **Release immediately.** Before pushing main, run `sha=$(git rev-parse HEAD)` and `git push origin "${sha}:refs/tags/ci/$sha"`. Wait for GitHub’s required `Test` check on that commit to pass, then `git push origin "${sha}:refs/heads/main"` and remove the temporary tag with `git push origin ":refs/tags/ci/$sha"`. Repeat for a release commit. Only `v*` tags publish to npm.
 
-Run `vp run release patch --dry-run` from a clean `main` to check, build and pack the proposed version locally. Drop `--dry-run` to commit the version locally and push a tag containing the npm archive and its publish workflow. GitHub Actions publishes that archive through npm trusted publishing. Watch the workflow and confirm the version with `npm view`. Use `current` to retry a failed push of a prepared release.
+Run `vp run release patch --dry-run` from a clean `main`, then again without `--dry-run`. It commits the version and pushes a tag with the npm archive, which GitHub Actions publishes through npm trusted publishing. Confirm the version with `npm view`. Use `current` to retry a failed push.
 
 ## One settle per drop
 
