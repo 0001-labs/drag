@@ -18,4 +18,4 @@ const used = usedNames();
 used.add(files.filter(file => /\.m?js$/.test(file)).map(file => namesInScript(read(file))));
 used.add(files.filter(file => file.endsWith('.html')).map(file => namesInPage(read(file))));
 const trim = createPurge(used, sheets.map(read));
-for (const sheet of sheets) if (/^assets\/page-/.test(sheet)) writeFileSync(join(site, sheet), trim(read(sheet)));
+for (const sheet of sheets) if (/^(?:assets\/page-|ds1\/site\.css$)/.test(sheet)) writeFileSync(join(site, sheet), trim(read(sheet)));

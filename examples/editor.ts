@@ -18,7 +18,7 @@ const block = (id: string, kind: string, html: string) => `<div class="block" da
 const card = (id: string, title: string, text: string, price: string) => block(id, 'card', `<h4>${title}</h4><p>${text}</p><small>${price}</small>`);
 const figure = (id: string, number: string, label: string) => block(id, 'figure', `<b>${number}</b><p>${label}</p>`);
 const section = (name: string, look: string, style: string, ...columns: string[]) =>
-  `<section data-id="${name}" data-look="${look}" style="${style}"><h5>${name}</h5><div class="row">${columns.map((blocks) => `<div class="column" style="--gap:20">${blocks}</div>`).join('')}</div></section>`;
+  `<section data-id="${name}" data-look="${look}" style="${style}"><strong class="name">${name}</strong><div class="row">${columns.map((blocks) => `<div class="column" style="--gap:20">${blocks}</div>`).join('')}</div></section>`;
 
 export const markup = () => `
 <div class="app" tabindex="-1" style="--nav:180">
@@ -28,9 +28,9 @@ export const markup = () => `
     <span class="group"><button type="button" data-do="undo" disabled>Undo</button><button type="button" data-do="redo" disabled>Redo</button><button type="button" data-do="phone" aria-pressed="false">Phone</button></span>
   </header>
   <nav>
-    <h5>Add</h5>
+    <h3>Add</h3>
     <ul class="shelf">${Object.keys(kinds).map((kind) => `<li data-id="new ${kind}">${kind}</li>`).join('')}</ul>
-    <h5>Layers</h5>
+    <h3>Layers</h3>
     <ul class="layers"></ul>
   </nav>
   <i class="edge"></i>
@@ -400,13 +400,13 @@ export function start(stage: HTMLElement): Cleanup {
   sortable.container({ element: sheet, id: 'page', type: 'section', label: 'Page' });
   sortable.container({ element: layers, id: 'layers', type: 'layer', label: 'Layers' });
   sortable.container({ element: shelf, id: 'shelf', type: 'block', label: 'Blocks to add', still: true, isDropDisabled: () => true });
-  for (const [id, element] of sections) sortable.item({ element, id, type: 'section', handle: one(element, 'h5'), label: id });
+  for (const [id, element] of sections) sortable.item({ element, id, type: 'section', handle: one(element, '.name'), label: id });
   for (const element of members(shelf)) sortable.item({ element, id: element.dataset.id!, type: 'block', label: element.dataset.id! });
 
   hand.grip({
     element: canvas,
     does: 'marquee',
-    press: ({ target }) => !target?.closest('.block, h5, [data-guide]'),
+    press: ({ target }) => !target?.closest('.block, .name, [data-guide]'),
     ...createMarquee({ stage, ground: canvas, box: one(stage, '.lasso'), items: inPage, chosen: () => chosen, choose }),
     tap: () => choose([]),
   });

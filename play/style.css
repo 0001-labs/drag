@@ -4,6 +4,10 @@
   --rule: light-dark(var(--ds-slate-light), var(--ds-slate-dark));
 }
 
+.play-host {
+  min-height: calc(24 * var(--square));
+}
+
 .play {
   margin-top: var(--square);
   color: var(--ds-text-color);

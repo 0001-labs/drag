@@ -10,15 +10,15 @@
   & header .group:last-child { justify-content: flex-end; }
 
   & nav { grid-area: 2 / 1; overflow: hidden auto; padding: calc(var(--u) / 2) 0; background: var(--fill); scrollbar-width: none; }
-  & nav h5 { padding-inline: calc(var(--u) / 2); color: var(--muted); }
-  & nav ul + h5 { margin-block-start: var(--u); }
+  & nav h3 { padding-inline: calc(var(--u) / 2); color: var(--muted); font: inherit; letter-spacing: inherit; }
+  & nav ul + h3 { margin-block-start: var(--u); }
   & nav :is(li, button) { display: block; width: 100%; padding-inline: calc(var(--u) / 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   & .shelf li, & .layers button { text-transform: capitalize; }
   & .shelf li { cursor: grab; }
   & .shelf li:hover, & .layers :is(span, button):hover { background: var(--fill-strong); }
   & .layers li { padding: 0; background: var(--fill); }
   & .layers span { display: block; padding-inline: calc(var(--u) / 2); font-family: var(--face-strong); cursor: grab; }
-  & .layers button { padding-inline-start: var(--u); color: var(--muted); }
+  & .layers button { min-height: 24px; padding-inline-start: var(--u); color: var(--muted); }
   & .layers [data-chosen] { background: var(--tint); color: inherit; }
   & [data-drag-preview]:is(li) { border-radius: calc(4 * var(--px)); background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
   & .edge { grid-area: 2 / 2; position: relative; z-index: 3; width: calc(12 * var(--px)); translate: -50% 0; cursor: col-resize; outline: 0; }
@@ -34,8 +34,8 @@
   & section { position: relative; padding: calc(var(--top) * var(--px)) min(var(--side) * var(--px), 12cqi); background: #ffffff; }
   & [data-look="lavender"] { background: #ccccff; color: #181456; }
   & [data-look="grey"] { background: #f3f3f3; }
-  & section > h5 { position: absolute; z-index: 3; inset: calc(4 * var(--px)) auto auto calc(4 * var(--px)); padding-inline: calc(4 * var(--px)); border-radius: calc(4 * var(--px)); background: #2a2a2a; color: #ffffff; font-size: calc(12 * var(--px)); line-height: calc(16 * var(--px)); opacity: 0; cursor: grab; }
-  & :is(section:hover, [data-names] section, section[data-drag-preview]) > h5, & section > h5:focus-visible { opacity: 1; }
+  & section > .name { position: absolute; font-family: inherit; z-index: 3; inset: calc(4 * var(--px)) auto auto calc(4 * var(--px)); padding-inline: calc(4 * var(--px)); border-radius: calc(4 * var(--px)); background: #2a2a2a; color: #ffffff; font-size: calc(12 * var(--px)); line-height: calc(16 * var(--px)); opacity: 0; cursor: grab; }
+  & :is(section:hover, [data-names] section, section[data-drag-preview]) > .name, & section > .name:focus-visible { opacity: 1; }
   & .row { display: flex; gap: calc(var(--between) * var(--px)); }
   & .column { flex: 1 1 0; display: flex; flex-direction: column; gap: calc(var(--gap) * var(--px)); min-width: 0; min-height: calc(2 * var(--u)); }
   & .bundle { display: flex; flex-direction: column; gap: inherit; }

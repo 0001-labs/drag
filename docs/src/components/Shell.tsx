@@ -34,9 +34,7 @@ export default function Shell(ctx: Ctx<{ title: string; description?: string }>)
       <meta property="og:description" content={description} />
       <meta property="og:site_name" content="Drag" />
       <meta name="twitter:card" content="summary_large_image" />
-      <link rel="stylesheet" href="/ds1/one.css" />
-      <link rel="stylesheet" href="/ds1/prose.css" />
-      <link rel="stylesheet" href="/ds1/controls.css" />
+      <link rel="stylesheet" href="/ds1/site.css" />
       <link rel="preconnect" href="https://designsystem1.com" crossorigin="" />
       <link rel="stylesheet" href={licensedFonts} />
     </head>
