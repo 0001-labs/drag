@@ -29,14 +29,13 @@ export function start(stage: HTMLElement): Cleanup {
 
   for (const gap of all(stage, '[data-gap]')) {
     const axis = gap.dataset.axis === 'x' ? 'x' : 'y';
-    hand.value({ handle: gap, ...spacing(gap, '--v', gap.dataset.gap!, axis, axis === 'x' ? { max: 240, gain: 2 } : {}) });
+    hand.value({ handle: gap, ...spacing(gap, '--v', gap.dataset.gap!, axis, axis === 'x' ? { max: 240 } : {}) });
   }
 
   for (const edge of all(stage, '[data-edge]')) {
     const gap = edge.dataset.edge === 'top'
       ? spacing(page, '--top', 'Space above and below the page', 'y')
       : spacing(page, '--side', 'Space at the sides of the page', 'x', {
-          gain: edge.dataset.edge === 'end' ? -1 : 1,
           max: () => Math.floor((page.clientWidth / scale() - 260) / 40) * 20,
         });
     hand.value({ handle: edge, ...gap });

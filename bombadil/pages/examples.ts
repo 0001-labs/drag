@@ -20,7 +20,7 @@ export function show(examples: Record<string, Example>): void {
   stage.innerHTML = example.markup();
   example.start(stage);
   new MutationObserver(() => {
-    if (document.documentElement.hasAttribute('data-drag-grid')) return;
+    if (document.documentElement.matches('[data-drag-grid], [data-drag-spacing]')) return;
     probe.drags++;
     const left = stage.querySelector('[data-active], [data-held], [data-clash], [data-leaving], [data-over], [data-aimed]');
     if (left) problem('a_drag_always_ends', `${slug} left ${left.className || left.localName} held`);
@@ -28,5 +28,5 @@ export function show(examples: Record<string, Example>): void {
       const [now, least, most] = ['now', 'min', 'max'].map((name) => Number(slider.getAttribute(`aria-value${name}`)));
       if (!(now >= least && now <= most + 1)) problem('drop_lands_where_reported', `${slider.getAttribute('aria-label')} is ${now}, outside ${least} to ${most}`);
     }
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-drag-grid'] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-drag-grid', 'data-drag-spacing'] });
 }

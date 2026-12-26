@@ -177,6 +177,60 @@ drag-handle::before {
   cursor: grab;
 }
 
+.fixture-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--square) * 2);
+}
+
+.fixture-spaces section {
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--square) * 10);
+  height: calc(var(--square) * 24);
+}
+
+.fixture-spaces section:nth-child(2) {
+  justify-content: flex-end;
+}
+
+.fixture-spaces section[data-axis="x"] {
+  flex-direction: row;
+  width: min(600px, 100%);
+}
+
+.fixture-spaces p {
+  flex: none;
+  margin: 0;
+  padding: var(--square);
+  background: var(--fill);
+}
+
+.fixture-spaces [data-axis="x"] p {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.fixture-spaces [role="slider"] {
+  position: relative;
+  flex: none;
+  height: var(--gap);
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.fixture-spaces [data-axis="x"] [role="slider"] {
+  width: var(--gap);
+  height: auto;
+  cursor: ew-resize;
+}
+
+.fixture-spaces [role="slider"]::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
 .fixture-report {
   margin-top: calc(var(--square) * 2);
   color: var(--ds-text-color-muted);

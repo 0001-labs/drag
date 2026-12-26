@@ -418,6 +418,23 @@ DR moygHC scripts-measure times Drag before and after a change and compares its 
 DR tdgFiw run-measure measures speed and bundle size against an earlier commit
 DR moZNpE examples-kit-order example helper for reordering items within and between lists
 DR momqTG examples-kit-grid example helpers for grid positions, collisions and gesture names
+DR moCNMG spacing spacing module that keeps the middle of a dragged space under the pointer
+DR fnnRXz createSpacing makes a space draggable with its middle kept under the pointer
+DR tyySBu SpacingOptions
+DR opBTbs SpacingOptions.axis
+DR opskyc SpacingOptions.value
+DR opGNPQ SpacingOptions.min
+DR opuSnK SpacingOptions.max
+DR opdZBK SpacingOptions.step
+DR opxNNv SpacingOptions.leap
+DR opgRqW SpacingOptions.gain
+DR opZYoW SpacingOptions.disabled
+DR evvUCC SpacingOptions.onPress
+DR evpBdq SpacingOptions.onStart
+DR evBXuG SpacingOptions.onPreview
+DR evxirv SpacingOptions.onCommit
+DR evioiQ SpacingOptions.onEnd
+DR fxQiCa fixture-spacing test page for spaces that keep their middle under the pointer
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx
@@ -687,3 +704,18 @@ DR mosEMh evXCsp
 DR mosEMh evtxjk
 DR tyGvio opPrDs
 DR tynETv fnuyre
+DR moCNMG fnnRXz
+DR moCNMG tyySBu
+DR tyySBu opBTbs
+DR tyySBu opskyc
+DR tyySBu opGNPQ
+DR tyySBu opuSnK
+DR tyySBu opdZBK
+DR tyySBu opxNNv
+DR tyySBu opgRqW
+DR tyySBu opZYoW
+DR tyySBu evvUCC
+DR tyySBu evpBdq
+DR tyySBu evBXuG
+DR tyySBu evxirv
+DR tyySBu evioiQ

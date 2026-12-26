@@ -9,6 +9,7 @@ export default defineConfig({
       sortable: 'src/sortable.ts',
       grid: 'src/grid.ts',
       tiles: 'src/tiles.ts',
+      spacing: 'src/spacing.ts',
     },
     format: 'esm',
     platform: 'neutral',

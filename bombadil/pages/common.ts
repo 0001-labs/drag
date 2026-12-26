@@ -213,7 +213,7 @@ new MutationObserver(() => {
 
 let dragPress = 0;
 new MutationObserver(() => {
-  if (root.hasAttribute('data-drag-active') || root.hasAttribute('data-drag-grid')) { dragPress ||= pressed; return; }
+  if (root.hasAttribute('data-drag-active') || root.hasAttribute('data-drag-grid') || root.hasAttribute('data-drag-spacing')) { dragPress ||= pressed; return; }
   const presses = dragPress;
   dragPress = 0;
   if (lastInput === 'key') return;
@@ -223,7 +223,7 @@ new MutationObserver(() => {
     const chosen = selection?.toString() ?? '';
     if (chosen && chosen !== chosenAtPress && !selection?.anchorNode?.parentElement?.closest('input, textarea, [contenteditable]')) problem('a_drag_selects_no_text', `letting go left "${chosen.slice(0, 40)}" selected`);
   }, 60);
-}).observe(root, { attributes: true, attributeFilter: ['data-drag-active', 'data-drag-grid'] });
+}).observe(root, { attributes: true, attributeFilter: ['data-drag-active', 'data-drag-grid', 'data-drag-spacing'] });
 
 export function liveText(): string {
   return [...document.querySelectorAll('[aria-live]')].map(text).filter(Boolean).join(' / ');

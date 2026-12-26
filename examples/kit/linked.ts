@@ -6,7 +6,7 @@ export function linkGaps(hand: Hand, root: HTMLElement, labels: Record<string, s
     const handles = all(root, `[data-gap="${name}"]`);
     const columns = name === 'columns';
     const gap = spacing(root, `--${name}`, label, columns ? 'x' : 'y', columns ? {
-      gain: 2, max: () => Math.floor((root.clientWidth / scale() - minWidth) / 40) * 20,
+      max: () => Math.floor((root.clientWidth / scale() - minWidth) / 40) * 20,
     } : {});
     for (const handle of handles) {
       hand.value({

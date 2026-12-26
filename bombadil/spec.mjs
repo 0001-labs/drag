@@ -26,6 +26,7 @@ export const {
   arrows_move_the_way_they_point,
   a_carry_holds_the_page,
   a_drag_selects_no_text,
+  spacing_stays_centred,
   drag_leaves_no_trace,
   live_regions_are_heard,
   handles_are_named_and_described,

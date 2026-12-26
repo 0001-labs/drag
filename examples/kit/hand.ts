@@ -1,4 +1,5 @@
 import { createGrid, type GridDrag, type GridOptions, type GridPress } from '../../src/grid';
+import { createSpacing } from '../../src/spacing';
 import type { Cleanup } from '../../src/types';
 import type { BehaviourKey } from '../behaviours';
 import { clamp, scale, tell } from './dom';
@@ -27,6 +28,7 @@ export type Value = {
   step?: number;
   leap?: number;
   gain?: number;
+  centred?: boolean;
   fine?: number;
   reset?: number;
   role?: 'slider' | 'separator';
@@ -39,8 +41,8 @@ export type Hand = {
   destroy: Cleanup;
 };
 
-export const spacing = (element: HTMLElement, name: string, label: string, axis: 'x' | 'y', rest: Partial<Pick<Value, 'does' | 'gain' | 'max'>> = {}): Omit<Value, 'handle'> => ({
-  does: 'spacer', label, axis, step: 20, leap: 40, max: 160, reset: Number(element.style.getPropertyValue(name)),
+export const spacing = (element: HTMLElement, name: string, label: string, axis: 'x' | 'y', rest: Partial<Pick<Value, 'does' | 'max'>> = {}): Omit<Value, 'handle'> => ({
+  does: 'spacer', centred: true, label, axis, step: 20, leap: 40, max: 160, reset: Number(element.style.getPropertyValue(name)),
   get: () => Number(element.style.getPropertyValue(name)),
   show: (value) => element.style.setProperty(name, String(value)), ...rest,
 });
@@ -122,7 +124,23 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
     handle.setAttribute('aria-valuemin', String(min));
     say();
     let from = get(), raw = from, last = 0, wanted: number | null = null;
-    const release = grip({
+    const space = () => createSpacing(handle, () => ({
+      axis, value: get(), min, max: max(), step, leap, gain: 2 / scale(),
+      onStart: () => {
+        wanted = null;
+        handle.setAttribute('data-active', '');
+        tell(stage, args.does);
+      },
+      onPreview: (next) => { show(next, false); say(); },
+      onCommit: settle,
+      onEnd: (cancelled) => {
+        handle.removeAttribute('data-active');
+        tell(stage, null);
+        if (cancelled) settle(get());
+      },
+    }));
+    if (args.centred) handle.setAttribute('data-grab', '');
+    const release = args.centred ? space() : grip({
       element: handle,
       does: args.does,
       start: () => { raw = from = get(); last = 0; wanted = null; },
@@ -155,7 +173,7 @@ export function createHand(stage: HTMLElement, options: GridOptions = {}): Hand 
       if (wanted !== null && room >= wanted) wanted = null;
     };
     fits.add(fit);
-    handle.addEventListener('keydown', onKey);
+    if (!args.centred) handle.addEventListener('keydown', onKey);
     handle.addEventListener('dblclick', onReset);
     return () => {
       release();

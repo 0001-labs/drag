@@ -65,8 +65,8 @@
 .stage .gap:is(:focus-visible, [data-active], [data-shown]) { background: color-mix(in srgb, var(--wash) 26%, transparent); }
 .stage .gap:is(:focus-visible, [data-active], [data-shown])::after { opacity: 1; }
 @media (hover: hover) {
-  :root:not([data-drag-grid]) .stage .gap:hover { background: color-mix(in srgb, var(--wash) 26%, transparent); }
-  :root:not([data-drag-grid]) .stage .gap:hover::after { opacity: 1; }
+  :root:not([data-drag-grid], [data-drag-spacing]) .stage .gap:hover { background: color-mix(in srgb, var(--wash) 26%, transparent); }
+  :root:not([data-drag-grid], [data-drag-spacing]) .stage .gap:hover::after { opacity: 1; }
 }
 
 .rules { --px: calc(1px * var(--ds-sf, 1)); --u: var(--ds-unit); display: flex; flex-wrap: wrap; gap: 0 var(--u); min-width: 0; padding-block-start: calc(6 * var(--px)); font-size: calc(14 * var(--px)); line-height: var(--u); }

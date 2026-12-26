@@ -329,7 +329,7 @@ export function start(stage: HTMLElement): Cleanup {
       guide('space', spacing(element, '--top', `${name}, space above and below`, 'y'), () => [outer().left, outer().top, outer().right, inner().top], peers);
       guide('space', spacing(element, '--top', `${name}, space below and above`, 'y'), () => [outer().left, inner().bottom, outer().right, outer().bottom], peers);
       guide('space', spacing(element, '--side', `${name}, space at the left and right`, 'x', { max: widest }), () => [outer().left, inner().top, inner().left, inner().bottom], `${peers}-side`);
-      guide('space', spacing(element, '--side', `${name}, space at the right and left`, 'x', { max: widest, gain: -1 }), () => [inner().right, inner().top, outer().right, inner().bottom], `${peers}-side`);
+      guide('space', spacing(element, '--side', `${name}, space at the right and left`, 'x', { max: widest }), () => [inner().right, inner().top, outer().right, inner().bottom], `${peers}-side`);
       columns.slice(1).forEach((column, index) => {
         const isDown = isStacked(), previous = columns[index];
         guide('space', spacing(element, '--between', `${name}, space between columns`, isDown ? 'y' : 'x', { does: 'linked' }), () => {
