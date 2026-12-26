@@ -21,8 +21,8 @@ importers:
   .:
     devDependencies:
       '@0001-labs/design-system-1':
-        specifier: 0.6.101
-        version: 0.6.101(lit@3.3.3)
+        specifier: 0.6.105
+        version: 0.6.105(lit@3.3.3)
       '@0001-labs/id-1':
         specifier: 9.0.3
         version: 9.0.3
@@ -116,8 +116,8 @@ importers:
 
 packages:
 
-  '@0001-labs/design-system-1@0.6.101':
-    resolution: {integrity: sha512-yapOcks9KgA/vrlcyR91ELn8nuhfj4DzBpICiI5RzmUfDZ0rLt4Do1swb08d1qU9RuJLTnwVNxp7s6HaBB08iw==}
+  '@0001-labs/design-system-1@0.6.105':
+    resolution: {integrity: sha512-reKlhZutaFz3g4Q0RNitPfqHohX9MCNyn0pFfgvHAuK0LUvnG53J3X56pQmmeYQ4LsBdWZwiKfZNS3/ZDmsQ9w==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -2814,7 +2814,7 @@ packages:
 
 snapshots:
 
-  '@0001-labs/design-system-1@0.6.101(lit@3.3.3)':
+  '@0001-labs/design-system-1@0.6.105(lit@3.3.3)':
     dependencies:
       '@lit-labs/signals': 0.1.3
       lit: 3.3.3
