@@ -78,7 +78,7 @@
     "check": "vp run release:check"
   },
   "devDependencies": {
-    "@0001-labs/design-system-1": "0.6.89",
+    "@0001-labs/design-system-1": "0.6.101",
     "@0001-labs/id-1": "9.0.3",
     "@eslint/js": "^9.0.0",
     "@types/react": "^19.3.0",
