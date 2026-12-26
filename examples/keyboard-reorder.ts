@@ -30,8 +30,9 @@ export function start(stage: HTMLElement): Cleanup {
     else button.focus();
   });
 
-  const listen = new MutationObserver(() => { heard.textContent = one(list, '[data-0001-drag-live-region]').textContent; });
-  listen.observe(one(list, '[data-0001-drag-live-region]'), { childList: true, characterData: true, subtree: true });
+  const region = one(document.body, '[data-0001-drag-live-region]');
+  const listen = new MutationObserver(() => { heard.textContent = region.textContent; });
+  listen.observe(region, { childList: true, characterData: true, subtree: true });
   const moved = () => { show(); tell(stage, 'keys'); tell(stage, null); };
   list.addEventListener('0001-drag-reorder', moved);
 

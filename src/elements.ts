@@ -50,24 +50,26 @@ function instructions(document: Document): string {
   return instructionsId;
 }
 
+function liveRegion(document: Document): HTMLElement {
+  const existing = document.querySelector<HTMLElement>('[data-0001-drag-live-region]');
+  if (existing) return existing;
+  const region = document.createElement('div');
+  region.setAttribute('data-0001-drag-live-region', '');
+  region.setAttribute('aria-live', 'polite');
+  region.setAttribute('aria-atomic', 'true');
+  hide(region);
+  document.body.append(region);
+  return region;
+}
+
 export class DragListElement extends HTMLElement {
-  #liveRegion: HTMLElement | null = null;
 
   connectedCallback(): void {
     if (!this.hasAttribute('role')) {
       this.setAttribute('role', 'list');
     }
 
-    this.#liveRegion = this.querySelector('[data-0001-drag-live-region]');
-
-    if (!this.#liveRegion) {
-      this.#liveRegion = this.ownerDocument.createElement('div');
-      this.#liveRegion.setAttribute('data-0001-drag-live-region', '');
-      this.#liveRegion.setAttribute('aria-live', 'polite');
-      this.#liveRegion.setAttribute('aria-atomic', 'true');
-      hide(this.#liveRegion);
-      this.append(this.#liveRegion);
-    }
+    liveRegion(this.ownerDocument);
   }
 
   get items(): DragItemElement[] {
@@ -91,9 +93,11 @@ export class DragListElement extends HTMLElement {
 
     const nextItems = reorder({ list: items, startIndex, finishIndex });
     const moved = items[startIndex];
-    const together = items.every((item, index) => item.parentNode === this && item.nextElementSibling === (items[index + 1] ?? this.#liveRegion));
+    const last = items.at(-1);
+    const end = last?.parentNode === this ? last.nextSibling : null;
+    const together = items.every((item, index) => item.parentNode === this && (item === last || item.nextElementSibling === items[index + 1]));
     for (const item of together && moved ? [moved] : nextItems) {
-      this.insertBefore(item, together ? nextItems[finishIndex + 1] ?? this.#liveRegion : this.#liveRegion);
+      this.insertBefore(item, together ? nextItems[finishIndex + 1] ?? end : end);
     }
 
     const position = finishIndex + 1;
@@ -143,9 +147,7 @@ export class DragListElement extends HTMLElement {
   }
 
   #announce(message: string): void {
-    if (this.#liveRegion) {
-      this.#liveRegion.textContent = message;
-    }
+    liveRegion(this.ownerDocument).textContent = message;
   }
 }
 

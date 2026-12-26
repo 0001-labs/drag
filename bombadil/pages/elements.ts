@@ -22,7 +22,7 @@ document.addEventListener('keydown', (event) => {
   const handle = (event.target as Element | null)?.closest('drag-handle');
   if (!handle || event.altKey || event.ctrlKey || event.metaKey || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
   const label = handle.closest('drag-item')?.label ?? '';
-  const region = list.querySelector('[aria-live]');
+  const region = document.querySelector('[data-0001-drag-live-region]');
   const before = region?.textContent ?? '';
   region?.replaceChildren();
   setTimeout(() => {
