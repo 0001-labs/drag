@@ -27,6 +27,8 @@ export const {
   a_carry_holds_the_page,
   a_drag_selects_no_text,
   spacing_stays_centred,
+  one_press_opens_no_writing,
+  two_presses_open_writing,
   drag_leaves_no_trace,
   live_regions_are_heard,
   handles_are_named_and_described,

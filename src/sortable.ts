@@ -50,6 +50,7 @@ export type SortableItemArgs = {
   handle?: HTMLElement | null;
   canDrag?: (by: { input: string; target: Element | null }) => boolean;
   allowInteractive?: boolean;
+  write?: 'click' | 'double-click';
   label?: string;
   text?: {
     hold: () => number;
@@ -139,10 +140,15 @@ const maxScrollSpeed = 24;
 const scrollFrame = 1000 / 60;
 const scrollIntent = 10;
 const inheritedText = ['color', 'font', 'letter-spacing', 'line-height', '-webkit-font-smoothing'];
-const interactive = 'input, textarea, select, option, button, a[href], [contenteditable]:not([contenteditable="false"])';
+const controls = 'input, textarea, select, option, button, a[href]';
+const writable = '[contenteditable]:not([contenteditable="false"])';
+const interactive = `${controls}, ${writable}`;
 const handleStyleId = 'data-0001-drag-sortable-style';
 const handleStyles = `
 [data-drag-handle]:not([data-drag-handle="text"]){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab;touch-action:manipulation}
+[data-drag-handle]:not([data-drag-handle="text"]) ${writable}{-webkit-user-select:text;user-select:text}
+[data-drag-write]:not(:focus-within),[data-drag-write]:not(:focus-within) ${writable}{cursor:grab}
+[data-drag-write]:focus-within ${writable}{cursor:text}
 :root[data-drag-active],:root[data-drag-active] *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important;overflow-anchor:none!important}
 `;
 
@@ -268,6 +274,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   const releases = new Set<Cleanup>();
   let liveRegion: HTMLElement | null = null;
   let forgetRelease: (() => void) | null = null;
+  let forgetPress: (() => void) | null = null;
 
   function container(args: SortableContainerArgs): Cleanup {
     const registration: ContainerRegistration = {
@@ -298,12 +305,14 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       handle,
       canDrag: args.canDrag ?? (() => true),
       allowInteractive: args.allowInteractive ?? false,
+      write: args.write ?? (args.text ? 'click' : 'double-click'),
       label: () => args.label ?? labelOf(args.element, handle),
       text: args.text,
     };
     items.set(args.element, registration);
     handles.set(handle, registration);
     handle.setAttribute('data-drag-handle', args.text ? 'text' : '');
+    handle.toggleAttribute('data-drag-write', registration.write === 'double-click');
     const addedTabIndex = !args.text && !handle.hasAttribute('tabindex') && !handle.matches(interactive);
     if (addedTabIndex) handle.tabIndex = 0;
     const describedBy = handle.getAttribute('aria-describedby');
@@ -317,6 +326,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       if (handles.get(handle) === registration) {
         handles.delete(handle);
         handle.removeAttribute('data-drag-handle');
+        handle.removeAttribute('data-drag-write');
         if (addedTabIndex) handle.removeAttribute('tabindex');
         if (args.text) return;
         if (describedBy) handle.setAttribute('aria-describedby', describedBy);
@@ -385,13 +395,16 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
 
   function findHandle(target: EventTarget | null): ItemRegistration | null {
     let element = eventElement(target);
-    let crossedInteractive = false;
+    let crossedControl = false;
+    let crossedWriting = false;
     while (element) {
       const registration = handles.get(element as HTMLElement);
       if (registration) {
-        return crossedInteractive && !registration.allowInteractive ? null : registration;
+        const blocked = crossedControl || (crossedWriting && registration.write === 'click');
+        return blocked && !registration.allowInteractive ? null : registration;
       }
-      if (element.matches(interactive)) crossedInteractive = true;
+      if (element.matches(controls)) crossedControl = true;
+      if (element.matches(writable)) crossedWriting = true;
       element = element.parentElement;
     }
     return null;
@@ -400,16 +413,18 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
   function onPointerDown(event: PointerEvent): void {
     if (destroyed) return;
     forgetRelease?.();
+    forgetPress?.();
     if (session?.dropping && !pending) session.land?.();
+    const target = eventElement(event.target);
+    const registration = event.pointerType === 'mouse' && event.button !== 0 ? null : findHandle(event.target);
+    const closed = registration?.write === 'double-click' && event.pointerType !== 'touch' && pressesWriting(event, registration.element) ? registration.element : null;
+    const carries = !!registration && !(closed && isWriting(closed)) && registration.canDrag({ input: event.pointerType || 'mouse', target });
+    if (closed && carries) keepWritingClosed(closed.ownerDocument);
     if (session && session.mode === 'SNAP' && !session.dropping) {
       void drop('CANCEL');
       return;
     }
-    if (session || pending) return;
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    const registration = findHandle(event.target);
-    const target = eventElement(event.target);
-    if (!registration || !registration.canDrag({ input: event.pointerType || 'mouse', target })) return;
+    if (session || pending || !registration || !carries) return;
 
     const hold = event.pointerType !== 'touch' && registration.text ? Math.max(0, registration.text.hold()) : 0;
     pending = {
@@ -427,6 +442,25 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       }, hold || settings.touchHold);
     }
     addWindowListeners(registration.element.ownerDocument.defaultView ?? window);
+  }
+
+  function keepWritingClosed(document: Document): void {
+    const view = document.defaultView ?? window;
+    const pressed = (event: MouseEvent) => {
+      forgetPress?.();
+      if (event.detail > 1) {
+        clearPending();
+        return;
+      }
+      event.preventDefault();
+      const active = activeElement(document);
+      if (active?.matches(`${writable}, input, textarea`)) (active as HTMLElement).blur();
+    };
+    view.addEventListener('mousedown', pressed, true);
+    forgetPress = () => {
+      forgetPress = null;
+      view.removeEventListener('mousedown', pressed, true);
+    };
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -1644,6 +1678,7 @@ export function createSortable(options: SortableOptions = {}): SortableControlle
       destroyed = true;
       clearPending();
       forgetRelease?.();
+      forgetPress?.();
       if (session?.land) session.land();
       else if (session && !session.preparing) finish(session, { ...startOf(session), destination: null, combine: null, reason: 'CANCEL' });
       for (const release of [...releases]) release();
@@ -1668,6 +1703,30 @@ function reportFailure(view: Window, error: unknown): void {
 
 function promiseLike<T>(value: T | Promise<T>): value is Promise<T> {
   return !!value && typeof (value as Promise<T>).then === 'function';
+}
+
+function activeElement(document: Document): Element | null {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+function isWriting(item: HTMLElement): boolean {
+  let node: Node | null = activeElement(item.ownerDocument);
+  if (!(node as Element | null)?.closest(writable)) return false;
+  while (node && node !== item) node = node.parentNode ?? (node as ShadowRoot).host ?? null;
+  return node === item;
+}
+
+function pressesWriting(event: PointerEvent, item: HTMLElement): boolean {
+  for (const node of event.composedPath()) {
+    const element = eventElement(node);
+    if (!element) continue;
+    if (element.matches('input, textarea, select, button')) return false;
+    if (element.matches(writable)) return true;
+    if (element === item) return false;
+  }
+  return false;
 }
 
 function eventElement(target: EventTarget | null): Element | null {

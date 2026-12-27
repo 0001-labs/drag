@@ -435,6 +435,7 @@ DR evBXuG SpacingOptions.onPreview
 DR evxirv SpacingOptions.onCommit
 DR evioiQ SpacingOptions.onEnd
 DR fxQiCa fixture-spacing test page for spaces that keep their middle under the pointer
+DR opYmUN SortableItemArgs.write
 DR tyMtEa opQCFN
 DR movGyv fnASkh
 DR movGyv fnyJcx
@@ -719,3 +720,4 @@ DR tyySBu evpBdq
 DR tyySBu evBXuG
 DR tyySBu evxirv
 DR tyySBu evioiQ
+DR tynhzU opYmUN

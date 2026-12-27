@@ -5,7 +5,7 @@ type ListSpec = { id: string; title: string; items: string[]; axis?: 'vertical' 
 
 const prepared = new URLSearchParams(location.search).has('prepared');
 const specs: ListSpec[] = [
-  { id: 'todo', title: 'To do', items: ['Write the brief', 'Call Mika', 'Read the contract once more before signing it, every page of it', 'Ship the fix', 'Groceries', 'Edit me'] },
+  { id: 'todo', title: 'To do', items: ['Write the brief', 'Call Mika', 'Read the contract once more before signing it, every page of it', 'Ship the fix', 'Groceries', 'Edit me', 'Write here'] },
   { id: 'doing', title: 'Doing', items: ['Studio day', 'Review the board', 'Plan the trip'], combine: true },
   { id: 'done', title: 'Done', items: [] },
   { id: 'locked', title: 'Locked', items: ['Kept here', 'Only leaves'], locked: true },
@@ -181,6 +181,22 @@ function render(): void {
         button.type = 'button';
         button.textContent = 'Done';
         item.append(' ', input, ' ', button);
+      }
+      if (title === 'Write here') {
+        const writing = document.createElement('span');
+        writing.contentEditable = 'true';
+        writing.setAttribute('role', 'textbox');
+        writing.setAttribute('aria-label', 'Writing');
+        writing.textContent = 'a few words';
+        writing.addEventListener('mousedown', (event) => {
+          if (!sortable || document.activeElement === writing) return;
+          const presses = event.detail;
+          setTimeout(() => {
+            if (presses === 1 && document.activeElement === writing) problem('one_press_opens_no_writing', 'one press on closed writing put the caret in it');
+            if (presses === 2 && document.activeElement !== writing) problem('two_presses_open_writing', 'a double-click left the writing closed');
+          }, 0);
+        });
+        item.append(' ', writing);
       }
       list.append(item);
     });
