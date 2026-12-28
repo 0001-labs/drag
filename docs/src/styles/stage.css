@@ -32,15 +32,12 @@
 .site-main > .stage { min-height: calc(26 * var(--u)); }
 .stage *, .stage ::before, .stage ::after { box-sizing: border-box; }
 .stage :is(h3, h4, h5, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; list-style: none; }
-.stage button { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; }
-.stage .press, .stage header .group button { padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); white-space: nowrap; }
-.stage header .group button[aria-pressed="true"], .stage .press[aria-pressed="true"] { background: var(--go); color: #2a2a2a; }
-.stage header .group button:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.stage ds-button[aria-pressed="true"] { --ds-button-background: var(--go); --ds-button-color: var(--ds-black); }
 .stage .lasso { position: absolute; z-index: 5; background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 60%, transparent); pointer-events: none; }
 .stage [hidden] { display: none !important; }
 .stage .picture { display: block; width: 100%; height: 100%; }
 .stage [data-grab] { touch-action: none; user-select: none; -webkit-user-select: none; }
-.stage :is(button, [tabindex]):focus-visible { outline: calc(2 * var(--px)) solid currentColor; outline-offset: calc(2 * var(--px)); }
+.stage [tabindex]:not(ds-button):focus-visible { outline: calc(2 * var(--px)) solid currentColor; outline-offset: calc(2 * var(--px)); }
 .stage [data-drag-source] { visibility: hidden; }
 
 .stage .gap { position: relative; z-index: 1; display: block; flex: none; outline: 0; }

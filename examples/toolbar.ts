@@ -3,7 +3,7 @@ import { members, one } from './kit/dom';
 import { order } from './kit/order';
 
 const tools = ['Bold', 'Italic', 'Larger', 'Marker', 'Underline', 'Capitals', 'Centre', 'Typewriter'];
-const tool = (name: string) => `<button type="button" data-id="${name}">${name}</button>`;
+const tool = (name: string) => `<ds-button control="host" secondary data-id="${name}">${name}</ds-button>`;
 
 export const markup = () => `
 <div class="writer">

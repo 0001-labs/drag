@@ -18,8 +18,6 @@
   & .window { position: relative; overflow: hidden; box-sizing: content-box; width: min(86cqi, calc(86% * min(1, var(--shape, 1)))); aspect-ratio: var(--shape, 1); border: calc(12 * var(--px)) solid #ffffff; background: #ffffff; }
   & .window .picture { position: absolute; max-width: none; }
   & .bar { grid-column: 1 / -1; display: flex; gap: calc(4 * var(--px)); align-items: center; }
-  & .bar button { padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); }
-  & .bar button[aria-pressed="true"] { background: #ccccff; color: #181456; }
   & output { margin-inline-start: auto; white-space: nowrap; font-family: var(--ds-typeface-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 
   @container (max-width: 700px) {

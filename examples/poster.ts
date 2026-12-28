@@ -18,7 +18,7 @@ export const markup = () => `
 <div class="poster">
   ${layers.map(([name, look, html, x, y, s, r]) => `<div class="layer ${look}" tabindex="0" role="group" aria-label="${name}" style="--x:${x};--y:${y};--s:${s};--r:${r}">${html}</div>`).join('')}
   <i class="guide" data-axis="x" hidden></i><i class="guide" data-axis="y" hidden></i>
-  <div class="frame" hidden><button class="turn" type="button" aria-label="Turn"></button><button class="size" type="button" aria-label="Size"></button></div>
+  <div class="frame" hidden><ds-button control="host" class="turn" aria-label="Turn"></ds-button><ds-button control="host" class="size" aria-label="Size"></ds-button></div>
 </div>`;
 
 export function start(stage: HTMLElement): Cleanup {

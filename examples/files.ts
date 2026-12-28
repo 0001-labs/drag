@@ -15,7 +15,7 @@ export const markup = () => `
     <span class="line" hidden></span>
   </div>
   <div class="shelf">
-    ${shelf.map(([name, kind, about]) => `<button type="button" data-file="${name}">${kind === 'sheet' ? '<i></i>' : picture(kind)}<span>${name}<small>${about}</small></span></button>`).join('')}
+    ${shelf.map(([name, kind, about]) => `<ds-button control="host" data-file="${name}">${kind === 'sheet' ? '<i></i>' : picture(kind)}<span>${name}<small>${about}</small></span></ds-button>`).join('')}
     <label>Choose your own<input type="file" multiple></label>
   </div>
 </div>`;

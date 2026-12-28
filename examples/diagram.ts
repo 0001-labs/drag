@@ -12,7 +12,7 @@ const joined = [['Rain', 'Roof'], ['Roof', 'Barrel'], ['Barrel', 'Garden'], ['Ga
 export const markup = () => `
 <div class="scroll"><div class="sheet" style="--columns:${columns};--rows:${rows}">
   <svg aria-hidden="true"><defs><marker id="diagram-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs><path class="joins" marker-end="none"/><g></g><path class="draft"/></svg>
-  ${boxes.map(([name, x, y, w, h]) => `<div class="box" data-id="${name}" tabindex="0" role="button" aria-label="${name}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><span>${name}</span><button class="dot" type="button" aria-label="Join ${name} to another box"></button><i class="corner"></i></div>`).join('')}
+  ${boxes.map(([name, x, y, w, h]) => `<div class="box" data-id="${name}" tabindex="0" role="button" aria-label="${name}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><span>${name}</span><ds-button control="host" class="dot" aria-label="Join ${name} to another box"></ds-button><i class="corner"></i></div>`).join('')}
 </div></div>`;
 
 export function start(stage: HTMLElement): Cleanup {

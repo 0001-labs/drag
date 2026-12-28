@@ -1,3 +1,4 @@
+import type { Button } from '@0001-labs/design-system-1/ds1/2-core/ds-button';
 import { createSortable, type SortableResult } from '../src/sortable';
 import type { Cleanup } from '../src/types';
 import { all, members, one, place, scale, slide, tell } from './kit/dom';
@@ -23,9 +24,9 @@ const section = (name: string, look: string, style: string, ...columns: string[]
 export const markup = () => `
 <div class="app" tabindex="-1" style="--nav:180">
   <header>
-    <span class="group"><button type="button" data-do="nav" aria-pressed="true">Layers</button><button type="button" data-do="names" aria-pressed="false">Names</button></span>
+    <span class="group"><ds-button control="host" secondary data-do="nav" aria-pressed="true">Layers</ds-button><ds-button control="host" secondary data-do="names" aria-pressed="false">Names</ds-button></span>
     <strong>Harbour Pottery</strong>
-    <span class="group"><button type="button" data-do="undo" disabled>Undo</button><button type="button" data-do="redo" disabled>Redo</button><button type="button" data-do="phone" aria-pressed="false">Phone</button></span>
+    <span class="group"><ds-button control="host" secondary data-do="undo" disabled>Undo</ds-button><ds-button control="host" secondary data-do="redo" disabled>Redo</ds-button><ds-button control="host" secondary data-do="phone" aria-pressed="false">Phone</ds-button></span>
   </header>
   <nav>
     <h3>Add</h3>
@@ -81,7 +82,7 @@ export function start(stage: HTMLElement): Cleanup {
   const columnsOf = (row: Element) => [...row.children] as HTMLElement[];
   const isStacked = () => getComputedStyle(one(sheet, '.row')).flexDirection === 'column';
   const read = (element: HTMLElement, name: string) => Number(element.style.getPropertyValue(name)) || 0;
-  const button = (name: string) => one<HTMLButtonElement>(stage, `[data-do="${name}"]`);
+  const button = (name: string) => one<Button>(stage, `[data-do="${name}"]`);
 
   const choose = (next: Iterable<HTMLElement>) => {
     chosen.clear();
@@ -291,7 +292,7 @@ export function start(stage: HTMLElement): Cleanup {
   let layerItems: Cleanup[] = [];
   function drawLayers(): void {
     for (const release of layerItems) release();
-    layers.innerHTML = members(sheet).map((element) => `<li data-id="layer ${element.dataset.id}"><span>${element.dataset.id}</span>${all(element, '.block').map(({ dataset }) => `<button type="button" data-layer="${dataset.id}">${dataset.kind}</button>`).join('')}</li>`).join('');
+    layers.innerHTML = members(sheet).map((element) => `<li data-id="layer ${element.dataset.id}"><span>${element.dataset.id}</span>${all(element, '.block').map(({ dataset }) => `<ds-button control="host" data-layer="${dataset.id}">${dataset.kind}</ds-button>`).join('')}</li>`).join('');
     layerItems = members(layers).map((element) => sortable.item({ element, id: element.dataset.id!, type: 'layer', handle: one(element, 'span'), label: element.dataset.id!.slice(6) }));
     choose([...chosen].filter(({ isConnected }) => isConnected));
   }

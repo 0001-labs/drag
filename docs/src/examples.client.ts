@@ -1,3 +1,4 @@
+import '@0001-labs/design-system-1/ds1/2-core/ds-button';
 import type { Cleanup } from '../../src/types';
 
 const modules = import.meta.glob<(stage: HTMLElement) => Cleanup>(['../../examples/*.ts', '!../../examples/{index,behaviours}.ts'], { import: 'start' });

@@ -21,5 +21,4 @@
   & .piece[data-leaving] { opacity: 0.45; }
   & .piece:focus-visible { outline: 0; } & .piece:focus-visible i { outline: calc(3 * var(--px)) solid var(--mark); outline-offset: calc(1 * var(--px)); }
   & .shelf { display: flex; flex-wrap: wrap; gap: calc(4 * var(--px)); padding-block-start: calc(1 * var(--u)); }
-  & .shelf button { padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); cursor: grab; }
 }

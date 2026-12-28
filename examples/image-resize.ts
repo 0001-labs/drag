@@ -9,7 +9,7 @@ export const markup = () => `
   <figure style="--w:360;--h:260">
     ${picture('harbour', 'A sailing boat in a harbour')}
     <i class="side" data-side="right"></i><i class="side" data-side="bottom"></i>
-    <button class="corner" type="button" aria-label="Picture size"></button>
+    <ds-button control="host" class="corner" aria-label="Picture size"></ds-button>
     <output></output>
   </figure>
   <p>There are eleven boats and nine berths, so two of them are always out. Nobody arranged it that way. The harbour master says it keeps people honest, and he says it as though he had thought of it himself.</p>

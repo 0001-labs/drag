@@ -1,3 +1,4 @@
+import '@0001-labs/design-system-1/ds1/2-core/ds-button';
 import { probe, problem, watch } from './common';
 import '../../docs/src/styles/stage.css';
 

@@ -6,8 +6,6 @@
   & drag-item { display: flex; align-items: center; gap: calc(4 * var(--px)); height: calc(2 * var(--u)); border-block-start: 1px solid var(--line); background: var(--paper); }
   & drag-item > span { flex: 1; min-width: 0; padding-inline-start: calc(6 * var(--px)); }
   & drag-handle { display: grid; place-items: center; width: var(--u); height: var(--u); border-radius: calc(4 * var(--px)); background: var(--go); color: #2a2a2a; font-variant-numeric: tabular-nums; cursor: grab; }
-  & button { padding-inline: calc(6 * var(--px)); border-radius: calc(4 * var(--px)); background: var(--fill-strong); line-height: calc(16 * var(--px)); }
-  & button:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
-  & :is(button, drag-handle):focus-visible { outline: calc(2 * var(--px)) solid var(--mark); outline-offset: calc(2 * var(--px)); }
+  & drag-handle:focus-visible { outline: calc(2 * var(--px)) solid var(--mark); outline-offset: calc(2 * var(--px)); }
   & .heard { min-height: calc(3 * var(--u)); padding-block-start: calc(var(--u) / 2); border-block-start: 1px solid var(--line); color: var(--muted); }
 }

@@ -10,11 +10,11 @@ export const markup = () => `
   <div class="phone">
     <h3>Today</h3>
     <ul>${mail.map(([from, line]) => `<li tabindex="0" aria-label="${from}: ${line}. Right for done, left to put away."><span class="under"><i>Done</i><i>Later</i></span><p><b>${from}</b>${line}</p></li>`).join('')}</ul>
-    <button class="again" type="button" hidden>Bring them back</button>
+    <ds-button control="host" secondary class="again" hidden>Bring them back</ds-button>
   </div>
   <div class="phone map">
     ${picture('pool')}
-    <div class="sheet" style="--y:150"><button class="handle" type="button" aria-label="Sheet"></button><h3>Outdoor pool</h3><p>Open until 21:00</p><p>Sauna, two slides and a kiosk with very good chips. The deep end is cold until July.</p><p>Bring a coin for the locker.</p></div>
+    <div class="sheet" style="--y:150"><ds-button control="host" class="handle" aria-label="Sheet"></ds-button><h3>Outdoor pool</h3><p>Open until 21:00</p><p>Sauna, two slides and a kiosk with very good chips. The deep end is cold until July.</p><p>Bring a coin for the locker.</p></div>
   </div>
 </div>`;
 

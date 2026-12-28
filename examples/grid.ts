@@ -13,7 +13,7 @@ const piece = (kind: Kind, x: number, y: number) => `<div class="piece" data-kin
 export const markup = () => `
 <div class="plan">
   <div class="room" style="--columns:${columns};--rows:${rows}">${furnished.map((args) => piece(...args)).join('')}</div>
-  <div class="shelf">${(Object.keys(kinds) as Kind[]).map((kind) => `<button type="button" data-new="${kind}">${kind}</button>`).join('')}</div>
+  <div class="shelf">${(Object.keys(kinds) as Kind[]).map((kind) => `<ds-button control="host" secondary data-new="${kind}">${kind}</ds-button>`).join('')}</div>
 </div>`;
 
 export function start(stage: HTMLElement): Cleanup {

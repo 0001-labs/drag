@@ -12,14 +12,14 @@
   & nav { grid-area: 2 / 1; overflow: hidden auto; padding: calc(var(--u) / 2) 0; background: var(--fill); scrollbar-width: none; }
   & nav h3 { padding-inline: calc(var(--u) / 2); color: var(--muted); font: inherit; letter-spacing: inherit; }
   & nav ul + h3 { margin-block-start: var(--u); }
-  & nav :is(li, button) { display: block; width: 100%; padding-inline: calc(var(--u) / 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  & .shelf li, & .layers button { text-transform: capitalize; }
+  & nav :is(li, ds-button) { display: block; width: 100%; padding-inline: calc(var(--u) / 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .shelf li, & .layers ds-button { text-transform: capitalize; }
   & .shelf li { cursor: grab; }
-  & .shelf li:hover, & .layers :is(span, button):hover { background: var(--fill-strong); }
+  & .shelf li:hover, & .layers span:hover { background: var(--fill-strong); }
   & .layers li { padding: 0; background: var(--fill); }
   & .layers span { display: block; padding-inline: calc(var(--u) / 2); font-family: var(--face-strong); cursor: grab; }
-  & .layers button { min-height: 24px; padding-inline-start: var(--u); color: var(--muted); }
-  & .layers [data-chosen] { background: var(--tint); color: inherit; }
+  & .layers ds-button { --ds-button-height: var(--u); --ds-button-padding: 0 var(--u); --ds-button-color: var(--muted); }
+  & .layers ds-button:is(:hover, [data-chosen]) { --ds-button-background: var(--tint); --ds-button-color: var(--ink); }
   & [data-drag-preview]:is(li) { border-radius: calc(4 * var(--px)); background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
   & .edge { grid-area: 2 / 2; position: relative; z-index: 3; width: calc(12 * var(--px)); translate: -50% 0; cursor: col-resize; outline: 0; }
   & .edge::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--line); }

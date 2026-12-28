@@ -9,12 +9,12 @@ const tiles = [
 ] as const;
 
 export const markup = () => `
-<div class="modes" role="group" aria-label="When a tile is dropped"><button type="button" aria-pressed="true">Push</button><button type="button" aria-pressed="false">Swap</button></div>
+<div class="modes" role="group" aria-label="When a tile is dropped"><ds-button control="host" secondary aria-pressed="true">Push</ds-button><ds-button control="host" secondary aria-pressed="false">Swap</ds-button></div>
 <div class="tiles">${tiles.map(([name, html, look]) => `<div class="tile ${look}" data-id="${name}" tabindex="0" role="group" aria-label="${name}, use the arrows to move">${html}</div>`).join('')}</div>`;
 
 export function start(stage: HTMLElement): Cleanup {
   const surface = one(stage, '.tiles');
-  const buttons = all(stage, '.modes button');
+  const buttons = all(stage, '.modes ds-button');
   const arrange = (order: readonly HTMLElement[]) => surface.append(...order);
   let isSwapping = false;
 

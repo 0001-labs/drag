@@ -13,7 +13,7 @@ export const markup = () => `
     <div class="frame" tabindex="0" role="group" aria-label="Crop">${sides.map((side) => `<i data-side="${side}"></i>`).join('')}</div>
   </div>
   <div class="print"><div class="window">${picture('moon')}</div></div>
-  <div class="bar" role="group" aria-label="Shape">${Object.keys(shapes).map((name, index) => `<button type="button" aria-pressed="${index === 0}">${name}</button>`).join('')}<output></output></div>
+  <div class="bar" role="group" aria-label="Shape">${Object.keys(shapes).map((name, index) => `<ds-button control="host" secondary aria-pressed="${index === 0}">${name}</ds-button>`).join('')}<output></output></div>
 </div>`;
 
 type Rect = { l: number; t: number; r: number; b: number };
@@ -86,9 +86,9 @@ export function start(stage: HTMLElement): Cleanup {
     bind(handle, (x, y) => stretch(from, side, x, y));
   }
 
-  for (const button of all(stage, '.bar button')) button.addEventListener('click', () => {
+  for (const button of all(stage, '.bar ds-button')) button.addEventListener('click', () => {
     shape = shapes[button.textContent as keyof typeof shapes];
-    for (const other of all(stage, '.bar button')) other.setAttribute('aria-pressed', String(other === button));
+    for (const other of all(stage, '.bar ds-button')) other.setAttribute('aria-pressed', String(other === button));
     frame.toggleAttribute('data-kept', shape > 0);
     if (!shape) return;
     const w = Math.min(rect.r - rect.l, (shape / wide) * (rect.b - rect.t)), h = (w * wide) / shape;
