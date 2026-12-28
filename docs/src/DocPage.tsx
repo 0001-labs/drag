@@ -6,6 +6,6 @@ import Shell from './components/Shell';
 export default function DocPage(ctx: Ctx) {
   const { title } = (ctx.locals.route as DocRoute).entry.data;
   return <Shell title={title}>
-    <main class="site-main site-narrow"><h1 id="_top">{title}</h1><div class="markdown-content" data-ds-prose>{ctx.props.children}</div></main>
+    <main class="site-main site-narrow"><h1 id="_top">{title}</h1><div class="markdown-content" data-ds-text>{ctx.props.children}</div></main>
   </Shell>;
 }

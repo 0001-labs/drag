@@ -6,5 +6,5 @@ const files = assets(import.meta.url, { styles: ["../../../play/style.css"], scr
 
 export default function Play(ctx: Ctx) {
   ctx.use(files);
-  return <><div class="play-host" data-play data-ds-not-prose></div>{" "}</>;
+  return <><div class="play-host" data-play data-ds-not-text></div>{" "}</>;
 }

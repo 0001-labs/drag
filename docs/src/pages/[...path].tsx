@@ -22,7 +22,7 @@ export default function Guide(ctx: Ctx<{ page: Published; pages: Published[] }>)
       </nav>
       <main>
         <h1 id="_top">{page.title}</h1>
-        <div class="markdown-content" data-ds-prose>{raw(page.html)}</div>
+        <div class="markdown-content" data-ds-text>{raw(page.html)}</div>
       </main>
     </div>
   </Shell>;

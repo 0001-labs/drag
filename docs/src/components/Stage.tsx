@@ -13,5 +13,5 @@ export default function Stage(ctx: Ctx<{ example: Example }>) {
   ctx.use(assets(import.meta.url, { styles: [`../../../examples/${slug}.css`] }));
   const module = modules[`../../../examples/${slug}.ts`];
   if (!module) throw new Error(`examples/${slug}.ts is missing`);
-  return <section class={`stage ex-${slug}`} data-example={slug} data-id1={`DR ${exampleId(slug)}`} data-ds-not-prose aria-label={title}>{raw(module.markup())}</section>;
+  return <section class={`stage ex-${slug}`} data-example={slug} data-id1={`DR ${exampleId(slug)}`} data-ds-not-text aria-label={title}>{raw(module.markup())}</section>;
 }

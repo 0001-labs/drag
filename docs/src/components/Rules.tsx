@@ -6,7 +6,7 @@ import { behaviourId } from '../ids';
 
 export default function Rules(ctx: Ctx<{ example: Example }>) {
   const { slug, does } = ctx.props.example;
-  return <div class="rules" data-rules={slug} data-ds-not-prose>
+  return <div class="rules" data-rules={slug} data-ds-not-text>
     <ul aria-label="Behaviours">{behaviours.filter(({ key }) => does.includes(key)).map(({ key, name, rule }) => <li data-behaviour={key} data-rule={rule}><a href={`/${behaviourId(key)}/`}>{name}</a><code>{behaviourId(key)}</code></li>)}</ul>
     <output></output>
   </div>;

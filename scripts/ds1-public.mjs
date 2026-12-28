@@ -19,7 +19,7 @@ function sheets(file) {
 }
 
 rmSync(to, { recursive: true, force: true })
-const every = ['one.css', 'prose.css', 'controls.css'].flatMap(sheet => sheets(join(root, sheet)))
+const every = ['one.css', 'controls.css'].flatMap(sheet => sheets(join(root, sheet)))
 const lastOfEach = every.filter((file, index) => every.lastIndexOf(file) === index)
 const site = lastOfEach.map(file => readFileSync(file, 'utf8').replace(imports, '')).join('\n')
 for (const [, next] of site.matchAll(/url\(\s*["']?(\.\/[^"')]+)["']?\s*\)/g)) copy(join(root, next.split(/[?#]/, 1)[0]))
