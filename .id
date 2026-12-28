@@ -28,7 +28,7 @@ DR mooeVU types shared types for drag sources, drop targets, locations and event
 DR movGyv util small helpers to run once, combine cleanups and reorder an array
 DR moBUpg play-app Play app comparing Drag with hello pangea dnd on an Ezo board
 DR mogLmy play-board Play board data with lists, columns and cells
-DR momwnc play-cell Play cell class names and row styles
+DR momwnc play-cell Play cell class names
 DR moZvGt play-drag-board Play board drawn with Drag
 DR moVsNV play-meter Play meter that counts renders and measures drag cost
 DR moohwF play-mount mounts Play into the documentation page

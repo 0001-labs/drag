@@ -1,6 +1,6 @@
 import { SortableProvider, useSortableContainer, useSortableItem } from './react';
 import { cellType, columnsDroppable, columnType, type Board, type Cell, type Column, type List, type MoveResult } from './board';
-import { cellClass, rowsStyle } from './cell';
+import { cellClass } from './cell';
 
 type Props = {
   board: Board;
@@ -60,7 +60,7 @@ function DragColumn({ column, listId }: { column: Column; listId: string }) {
 function DragCell({ cell }: { cell: Cell }) {
   const item = useSortableItem<HTMLDivElement>(cell.id, { type: cellType });
   return (
-    <div className={cellClass(cell)} ref={item} style={rowsStyle(cell)}>
+    <div className={cellClass(cell)} ref={item}>
       {cell.title}
     </div>
   );

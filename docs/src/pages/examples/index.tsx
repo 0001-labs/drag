@@ -19,8 +19,8 @@ export default function Examples() {
       </section>)}
       <section class="site-section" aria-labelledby="behaviours">
         <h2 id="behaviours">Behaviours</h2>
-        <p>Everything a drag can do here has a name, a rule and an ID. It lights up under an example while it happens.</p>
-        <ul class="site-behaviours">{behaviours.map(({ key, name, rule }) => <li><code>{behaviourId(key)}</code><a href={`/${behaviourId(key)}/`}>{name}</a><span>{rule}</span><small>{everyExample.filter(({ does }) => does.includes(key)).map(({ slug, title }) => <a href={`/examples/${slug}/`}>{title}</a>)}</small></li>)}</ul>
+        <p>Everything a drag can do here has a name and a rule. It lights up under an example while it happens.</p>
+        <ul class="site-behaviours">{behaviours.map(({ key, name, rule }) => <li><a href={`/${behaviourId(key)}/`}>{name}</a><span>{rule}</span><small>{everyExample.filter(({ does }) => does.includes(key)).map(({ slug, title }) => <a href={`/examples/${slug}/`}>{title}</a>)}</small></li>)}</ul>
       </section>
     </main>
   </Shell>;

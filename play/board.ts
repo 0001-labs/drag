@@ -1,10 +1,9 @@
-export type CellKind = 'item' | 'header' | 'text';
+export type CellKind = 'item' | 'header';
 
 export type Cell = {
   id: string;
   kind: CellKind;
   title: string;
-  rows: number;
 };
 
 export type Column = {
@@ -35,8 +34,8 @@ const lists: Array<{ id: string; title: string; columns: Array<[string, string[]
     id: 'week',
     title: 'Week',
     columns: [
-      ['Monday', ['# Morning', 'Write the brief', 'Call Mika', 'Read the contract once more before signing it', '# Afternoon', 'Ship the fix', 'Groceries']],
-      ['Tuesday', ['Studio day', 'Review the board', '# Evening', 'Dinner with Ana', 'Plan the trip to Kyoto: trains, the ryokan and the gardens worth the early start']],
+      ['Monday', ['# Morning', 'Write the brief', 'Call Mika', 'Read the contract before signing it', '# Afternoon', 'Ship the fix', 'Groceries']],
+      ['Tuesday', ['Studio day', 'Review the board', '# Evening', 'Dinner with Ana', 'Plan the trip to Kyoto and book trains']],
       ['Wednesday', ['Dentist', 'Pay rent', 'Gym', '# Notes', 'The tall cell moves everything by its size']],
     ],
   },
@@ -44,16 +43,16 @@ const lists: Array<{ id: string; title: string; columns: Array<[string, string[]
     id: 'studio',
     title: 'Studio',
     columns: [
-      ['Ideas', ['A paper planner', 'Drag in every list', 'Lists that sort themselves by what is due, and what is waiting on someone', 'Typewriter font']],
+      ['Ideas', ['A paper planner', 'Drag in every list', 'Lists that sort themselves by what is due', 'Typewriter font']],
       ['Doing', ['# This week', 'Play', 'Drag engine', 'Port the board', 'Bench page']],
-      ['Done', ['Plan', 'Measure a drag', 'Release 0.2.0-alpha.0', 'Design system 1 docs kit']],
+      ['Done', ['Plan', 'Measure a drag', 'Release it', 'Write docs']],
     ],
   },
   {
     id: 'reading',
     title: 'Reading',
     columns: [
-      ['Books', ['The Design of Everyday Things', 'Shape Up', 'A Pattern Language, slowly, a few patterns each evening', 'Thinking in Systems']],
+      ['Books', ['The Design of Everyday Things', 'Shape Up', 'A Pattern Language', 'Thinking in Systems']],
       ['Articles', ['Inventing on principle', 'Magic ink', '# Saved', 'Local-first software', 'The web as a medium']],
       ['Films', ['Perfect Days', 'Paterson', 'Columbus']],
     ],
@@ -61,9 +60,7 @@ const lists: Array<{ id: string; title: string; columns: Array<[string, string[]
 ];
 
 function cellFrom(id: string, title: string): Cell {
-  if (title.startsWith('# ')) return { id, kind: 'header', title: title.slice(2), rows: 1 };
-  if (title.length > 24) return { id, kind: 'text', title, rows: Math.min(4, Math.ceil(title.length / 11)) };
-  return { id, kind: 'item', title, rows: 1 };
+  return title.startsWith('# ') ? { id, kind: 'header', title: title.slice(2) } : { id, kind: 'item', title };
 }
 
 export function createBoard(load: Load): Board {

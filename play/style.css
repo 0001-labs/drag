@@ -39,8 +39,8 @@
 }
 
 .play-board-scroller {
-  margin: calc(2 * var(--square)) calc(-1 * var(--square)) 0;
-  padding: 0 var(--square) var(--square);
+  margin: calc(2 * var(--square)) calc(-1 * var(--ds-unit)) 0;
+  padding: 0 var(--ds-unit) var(--square);
   overflow-x: auto;
 }
 
@@ -77,7 +77,7 @@
 
 .play-column__name {
   height: var(--square);
-  padding: 3px 4px 0;
+  padding: 3px 0 0 4px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--rule);
   color: var(--ds-text-color-muted);
@@ -97,21 +97,10 @@
 .play-cell {
   flex: none;
   width: 79px;
-  height: calc(var(--rows, 1) * var(--square) - 1px);
-  margin-bottom: 1px;
-  padding: 3px 4px 0;
+  padding: 0 4px;
   box-sizing: border-box;
-  background: var(--cell-fill);
-  line-height: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.play-cell--text {
-  padding-top: 1px;
+  background: linear-gradient(var(--cell-fill) 0 0) 0 0 / 100% calc(100% - 1px) no-repeat;
   line-height: var(--square);
-  white-space: normal;
 }
 
 .play-cell--header {

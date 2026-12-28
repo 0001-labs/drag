@@ -14,7 +14,7 @@ export default function BehaviourPage(ctx: Ctx<{ behaviour: Behaviour }>) {
   return <Shell title={name} description={rule}>
     <main class="site-main">
       <div class="site-opening site-opening--example">
-        <p><a href="/examples/#behaviours">Behaviours</a> <code>{behaviourId(key)}</code></p>
+        <p><a href="/examples/#behaviours">Behaviours</a></p>
         <h1 id="_top">{name}</h1>
         <p>{rule}</p>
         <p class="site-made">Built on <a href={parts[made][1]}>{parts[made][0]}</a>.</p>
