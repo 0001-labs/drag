@@ -13,8 +13,14 @@
   & .plan[data-held] { z-index: 2; box-shadow: 0 0 0 calc(2 * var(--px)) var(--mark); }
   & .plan i { position: absolute; inset: auto 0 0; height: calc(8 * var(--px)); max-height: 40%; cursor: ns-resize; }
 
-  @container (max-width: 700px) {
+  @container (max-width: 50em) {
     & .plan { padding: calc(3 * var(--px)) calc(4 * var(--px)); font-size: calc(11 * var(--px)); letter-spacing: -0.02em; }
     & .plan time { display: none; }
+  }
+  @container (max-width: 36em) {
+    & .week { grid-template-columns: var(--u) minmax(0, 1fr); margin-inline: calc(-0.5 * var(--u)); }
+    & .hours span { padding-inline-end: calc(4 * var(--px)); }
+    & .days p { padding-inline-start: calc(2 * var(--px)); font-size: calc(12 * var(--px)); white-space: nowrap; }
+    & .plan { padding-inline: calc(2 * var(--px)); letter-spacing: -0.03em; }
   }
 }

@@ -7,7 +7,7 @@ type Plan = { day: number; from: number; long: number };
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], first = 8, hours = 9, quarters = hours * 4;
 const plans: readonly (readonly [string, string, number, number, number])[] = [
-  ['Stand-up', 'yellow', 0, 4, 2], ['Clay class', 'pink', 0, 20, 8], ['Dentist', 'peach', 1, 8, 4], ['Lunch with Ana', 'yellow', 2, 16, 5], ['Paint the door', 'lavender', 2, 6, 6], ['Swim', 'lavender', 3, 2, 4], ['Read proofs', 'pink', 3, 18, 10], ['Pack', 'peach', 4, 26, 6],
+  ['Call', 'yellow', 0, 4, 2], ['Clay class', 'pink', 0, 20, 8], ['Dentist', 'peach', 1, 8, 4], ['Lunch with Ana', 'yellow', 2, 16, 5], ['Paint the door', 'lavender', 2, 6, 6], ['Swim', 'lavender', 3, 2, 4], ['Read proofs', 'pink', 3, 18, 10], ['Pack', 'peach', 4, 26, 6],
 ];
 const plan = (name: string, colour: string, day: number, from: number, long: number) => `<div class="plan" data-colour="${colour}" tabindex="0" role="button" aria-label="${name}" style="--day:${day};--from:${from};--long:${long}"><b>${name}</b><time></time><i></i></div>`;
 

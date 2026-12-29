@@ -26,4 +26,9 @@
   & .playhead::before { content: ''; position: absolute; inset: 0 calc(6.25 * var(--px)); background: #ffffff; }
   & .playhead::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(18 * var(--px)); background: #ffffff; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); pointer-events: auto; }
   & .playhead:is(:focus-visible, [data-active]) :is(&::before, &::after) { background: #99ff73; }
+
+  @container (max-width: 36em) {
+    & .time { margin-inline: calc(-0.5 * var(--u)); }
+    & .clip[data-kind="picture"] > span { inset: 0; display: grid; place-content: center; font-size: calc(10 * var(--px)); line-height: 1; writing-mode: vertical-rl; }
+  }
 }
