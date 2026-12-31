@@ -2,7 +2,7 @@
 
 > **Read first:** `/Users/joachim/.agents/harness-instructions.md` (harness instructions), `/Users/joachim/0001/AGENTS.md` (0001). This file wins where they differ.
 
-Ezo list: [`18PZXO`](https://ezo.gs/18PZXO) (Drag), where this project's documentation lives.
+No Ezo list. The code is the documentation.
 
 Drag is the framework-neutral TypeScript drag library, with documentation at https://dr.0001.dev and Play, an Ezo board on Drag and on @hello-pangea/dnd to compare them, on the front page (`play/`). Call it Play, never playground. Its independent public repository is `0001-labs/Drag`; work on main and keep commits scoped to Drag.
 
